@@ -218,10 +218,16 @@ td.c,th.c{text-align:center}
 
 /* ---------- 指标卡（扑克筹码质感） ---------- */
 .metrics{display:flex;gap:9px;flex-wrap:wrap}
+.metrics.metrics-5{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.metrics.metrics-5 .metric.span2{grid-column:span 2}
 .metric{
   flex:1;min-width:68px;background:rgba(255,255,255,.08);
   border:1px solid rgba(229,184,75,.28);border-radius:12px;padding:11px 10px;color:#F7F4EA;
 }
+.trend-wrap{padding:12px 12px 10px}
+.trend-svg{width:100%;height:auto;display:block}
+.trend-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:11px;font-weight:700;color:var(--t2)}
+.trend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
 .metric i{display:block;font-size:11px;color:rgba(247,244,234,.66);font-style:normal;font-weight:600;margin-bottom:4px}
 .metric b{font-size:20px;font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--gold-bright)}
 .who-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -984,11 +990,75 @@ function loadRoom(c){
   try{ return normalizeRoom(JSON.parse(LS.getItem(roomKey(c)))); }catch(e){ return null; }
 }
 var chan = null;
-function saveRoom(r, silent){
+var TOMB_KEY = 'gdy_tombstones_v1';
+function loadTombstones(){
+  try{
+    var o = JSON.parse(LS.getItem(TOMB_KEY) || '{}');
+    return {rids: (o && o.rids) || {}, rooms: (o && o.rooms) || {}};
+  }catch(e){ return {rids:{}, rooms:{}}; }
+}
+function saveTombstones(t){
+  try{ LS.setItem(TOMB_KEY, JSON.stringify({rids: t.rids || {}, rooms: t.rooms || {}})); }catch(e){}
+}
+function markDeletedRound(rid){
+  if(!rid) return;
+  var t = loadTombstones();
+  t.rids[rid] = Date.now();
+  saveTombstones(t);
+}
+function markDeletedRoom(code){
+  if(!code) return;
+  var t = loadTombstones();
+  t.rooms[code] = Date.now();
+  saveTombstones(t);
+}
+function mergeTombstones(remoteDeleted){
+  if(!remoteDeleted || typeof remoteDeleted !== 'object') return loadTombstones();
+  var t = loadTombstones(), changed = false;
+  ['rids','rooms'].forEach(function(k){
+    var src = remoteDeleted[k] || {};
+    Object.keys(src).forEach(function(id){
+      var ts = Number(src[id]) || 1;
+      if(!t[k][id] || ts > t[k][id]){ t[k][id] = ts; changed = true; }
+    });
+  });
+  if(changed) saveTombstones(t);
+  return t;
+}
+function pruneByTombstones(t){
+  var rooms = allRooms();
+  Object.keys(rooms).forEach(function(code){
+    var rm = rooms[code];
+    var delRoomAt = t.rooms && t.rooms[code];
+    if(delRoomAt && (rm.createdAt || 0) <= delRoomAt){
+      LS.removeItem(roomKey(code));
+      if(LS.getItem('gdy_last') === code) LS.removeItem('gdy_last');
+      if(S.room && S.room.code === code){ S.room = null; }
+      return;
+    }
+    var beforeLen = (rm.rounds || []).length;
+    var nextRounds = (rm.rounds || []).filter(function(rd){ return !t.rids[rd.rid]; });
+    var hChanged = false;
+    (rm.history || []).forEach(function(h){
+      var bl = (h.rounds || []).length;
+      h.rounds = (h.rounds || []).filter(function(rd){ return !t.rids[rd.rid]; });
+      if(h.rounds.length !== bl) hChanged = true;
+    });
+    rm.history = (rm.history || []).filter(function(h){ return (h.rounds || []).length > 0; });
+    if(nextRounds.length !== beforeLen || hChanged){
+      rm.rounds = nextRounds;
+      LS.setItem(roomKey(code), JSON.stringify(normalizeRoom(rm)));
+      if(S.room && S.room.code === code) S.room = loadRoom(code);
+    }
+  });
+}
+
+function saveRoom(r, silent, opts){
+  opts = opts || {};
   r.updatedAt = Date.now();
   LS.setItem(roomKey(r.code), JSON.stringify(r));
   if(chan && !silent){ try{ chan.postMessage({code:r.code, at:r.updatedAt}); }catch(e){} }
-  if(!ledgerImporting) scheduleLedgerSync();
+  if(!ledgerImporting && !opts.noSync) scheduleLedgerSync();
 }
 function openChannel(code){
   if(chan){ try{ chan.close(); }catch(e){} chan = null; }
@@ -1041,6 +1111,11 @@ var S = {
   expandedRound: null,
   expandedHist: null,
   statsScope: 'today',    // today | all（本场 vs 同阵容历史总计）
+  reviewScope: 'today',   // today | all（本场锐评 vs 同阵容历史总评）
+  posterCompact: false,
+  syncStatus: 'idle',     // idle | syncing | ok | error
+  syncLastAt: 0,
+  syncMsg: '',
   expandedSession: null,
   reviewSeed: 0,
   aiBusy: false,
@@ -1066,6 +1141,14 @@ function dayKeyOf(ts){
 }
 function hhmm(ts){ var d=new Date(ts); return pad(d.getHours())+':'+pad(d.getMinutes()); }
 function mdot(){ var d=new Date(); return (d.getMonth()+1)+'.'+pad(d.getDate()); }
+function roomDateLabel(room){
+  var r = room || S.room;
+  if(!r) return mdot();
+  if(r.day) return prettyDay(r.day);
+  var last = (r.rounds && r.rounds.length) ? r.rounds[r.rounds.length-1] : null;
+  if(last && last.at) return prettyDay(dayKeyOf(last.at));
+  return mdot();
+}
 function fmt(n){ var v = round2(n); return (v>0?'+':'') + v; }
 function fmtMoney(n, room){
   var u = (room || S.room || {}).unit || '分';
@@ -1274,6 +1357,7 @@ function openExistingRoom(code){
 function deleteSavedRoom(code, ev){
   if(ev) ev.stopPropagation();
   if(!confirm('确定删除本机房间 ' + code + ' 的全部记录？（建议先备份）')) return;
+  markDeletedRoom(code);
   LS.removeItem(roomKey(code));
   if(LS.getItem('gdy_last') === code) LS.removeItem('gdy_last');
   if(S.room && S.room.code === code){ S.room = null; S.view = 'lobby'; }
@@ -1367,10 +1451,14 @@ function removeRoomPlayer(pid){
 function saveRoomPlayerEdit(){
   var pid = S.modalPayload.pid;
   var p = playerOf(pid);
-  var n = (document.getElementById('ep-name').value || '').trim();
+  var n = canonicalName((document.getElementById('ep-name').value || '').trim());
   if(!n){ toast('昵称不能为空'); return; }
+  var dup = S.room.players.some(function(x){ return x.id !== pid && samePerson(x, {name:n}); });
+  if(dup){ toast(n + ' 已在本桌，不能重名'); return; }
   p.name = n;
   p.avatar = S.modalPayload.avatar;
+  var cm = CANON_MEMBERS[n];
+  if(cm) p.profileId = cm.id;
   /* 同步更新对应历史角色库的昵称和头像 */
   if(p.profileId){
     var f = findMemberById(S.roster, p.profileId);
@@ -1524,11 +1612,64 @@ function squadAllTimeStats(){
   var maxPot = allRounds.length ? Math.max.apply(null, allRounds.map(function(x){ return x.pot||0; })) : 0;
   return {
     st: st,
+    rounds: allRounds,
     sessions: sessions,
     totalSessions: sessions.length,
     totalRounds: allRounds.length,
     maxPot: maxPot
   };
+}
+
+/* 纯矢量 SVG 走势图：展示同阵容历次累计净赢曲线（高清且零外部依赖） */
+var TREND_COLORS = ['#D92D20','#185B40','#1D6FD8','#D97706','#7C3AED','#0891B2'];
+function buildTrendSvg(players, allRounds){
+  if(!allRounds || allRounds.length < 2) return '';
+  var series = players.map(function(p, idx){
+    return {id:p.id, name:p.name, color:TREND_COLORS[idx % TREND_COLORS.length], pts:[0]};
+  });
+  var byId = {};
+  series.forEach(function(s){ byId[s.id] = s; });
+  var minV = 0, maxV = 0;
+  allRounds.forEach(function(rd){
+    series.forEach(function(s){
+      var prev = s.pts[s.pts.length - 1];
+      var delta = (rd.results && rd.results[s.id] != null) ? Number(rd.results[s.id]) : 0;
+      var cur = round2(prev + delta);
+      s.pts.push(cur);
+      if(cur < minV) minV = cur;
+      if(cur > maxV) maxV = cur;
+    });
+  });
+  var padV = Math.max(10, Math.round((maxV - minV) * 0.1));
+  maxV += padV; minV -= padV;
+  var W = 360, H = 166, pl = 38, pr = 12, pt = 14, pb = 22;
+  var cw = W - pl - pr, ch = H - pt - pb, n = allRounds.length;
+  function xOf(i){ return round2(pl + (i / n) * cw); }
+  function yOf(v){ return round2(pt + ((maxV - v) / (maxV - minV || 1)) * ch); }
+  var yZero = yOf(0);
+  var grid = [maxV, 0, minV].map(function(v){
+    var y = yOf(v), isZ = (v === 0);
+    return '<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="'+(isZ?'#C8C0AE':'#EFECE3')+'" stroke-width="'+(isZ?'1.2':'1')+'"'+(isZ?' stroke-dasharray="4 3"':'')+'/>'
+      + '<text x="'+(pl-5)+'" y="'+(y+3)+'" text-anchor="end" font-size="9" fill="#88948C" font-family="ui-monospace,monospace">'+(v>0?'+':'')+Math.round(v)+'</text>';
+  }).join('');
+  var paths = series.map(function(s){
+    var d = s.pts.map(function(v, i){ return (i===0?'M':'L') + xOf(i) + ',' + yOf(v); }).join(' ');
+    var lastX = xOf(n), lastY = yOf(s.pts[n]);
+    return '<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'
+      + '<circle cx="'+lastX+'" cy="'+lastY+'" r="3.2" fill="'+s.color+'"/>';
+  }).join('');
+  var legend = series.map(function(s){
+    var v = s.pts[n];
+    return '<span><i class="trend-dot" style="background:'+s.color+'"></i>'+esc(s.name)+' <b class="'+cls(v)+'">'+fmt(v)+'</b></span>';
+  }).join('');
+  return '<div class="trend-wrap">'
+    + '<svg class="trend-svg" viewBox="0 0 '+W+' '+H+'" aria-label="累计净赢走势">'
+    + grid + paths
+    + '<text x="'+pl+'" y="'+(H-6)+'" font-size="9" fill="#88948C">第1局</text>'
+    + '<text x="'+(W-pr)+'" y="'+(H-6)+'" text-anchor="end" font-size="9" fill="#88948C">第'+n+'局</text>'
+    + '</svg>'
+    + '<div class="trend-legend">'+legend+'</div>'
+    + '</div>';
 }
 
 /* ---------- 倍数计算（兼容「单选最高牌型」和「整局炸弹叠乘」） ---------- */
@@ -1563,17 +1704,22 @@ function pickU(arr, seed, used){
   }
   return arr[Math.abs(seed) % arr.length];
 }
-function reviewLocal(){
-  var st = stats(), L = st.list, r = S.room, seed = S.reviewSeed + st.rounds*7 + L.length;
-  if(st.rounds === 0) return null;
+function reviewLocal(scope){
+  var r = S.room;
+  var isAll = (scope === 'all');
+  var allData = isAll ? squadAllTimeStats() : null;
+  var st = isAll ? (allData ? allData.st : null) : stats();
+  if(!st || st.rounds === 0) return null;
+  var L = st.list, seed = S.reviewSeed + st.rounds*7 + L.length;
   var top = L[0], bottom = L[L.length-1];
   var bombKing = L.slice().sort(function(a,b){ return b.bombs-a.bombs; })[0];
   var gtKing   = L.slice().sort(function(a,b){ return b.gt-a.gt; })[0];
   var u = r.unit || '分';
 
-  var sum = '今日 ' + r.players.length + ' 人激战 ' + st.rounds + ' 局，总流水 ' + fmtMoney(st.pot, r) + '。'
+  var prefix = isAll ? ('累计交手 ' + allData.totalSessions + ' 场共 ' + st.rounds + ' 局') : (roomDateLabel(r) + ' ' + r.players.length + ' 人激战 ' + st.rounds + ' 局');
+  var sum = prefix + '，总流水 ' + fmtMoney(st.pot, r) + '。'
     + (top.net > 0
-        ? top.name + ' 净赚 ' + top.net + ' ' + u + '，强势登顶「牌桌赌圣」宝座'
+        ? top.name + ' 净赚 ' + top.net + ' ' + u + '，强势登顶「' + (isAll ? '历史总赌圣' : '牌桌赌圣') + '」宝座'
         : '全场竟无一人翻红，这牌打得比行情还绿')
     + (bottom.net < 0 ? '；' + bottom.name + ' 倒亏 ' + Math.abs(bottom.net) + ' ' + u + '，荣膺本桌慈善大使。' : '。');
 
@@ -1678,12 +1824,16 @@ async function reviewAI(){
   }
   S.aiBusy = true; S.aiView = 'ai'; S.aiResult = null; render();
   try{
-    var st = stats(), L = st.list;
-    if(st.rounds === 0) throw 'no_rounds';
+    var isAll = (S.reviewScope === 'all');
+    var allData = isAll ? squadAllTimeStats() : null;
+    var st = isAll ? (allData ? allData.st : null) : stats();
+    if(!st || st.rounds === 0) throw 'no_rounds';
+    var L = st.list;
     var data = L.map(function(p){
       return {name:p.name, net:p.net, wins:p.wins, plays:p.plays, gt:p.gt, bombs:p.bombs, worst:p.worst, maxWinStreak:p.maxWinStreak, maxLoseStreak:p.maxLoseStreak};
     });
-    var prompt = '你是干瞪眼扑克牌局的毒舌解说员。根据当日战绩生成幽默毒舌日报，好玩但不过界（禁止人身攻击/提家人收入）。只输出严格 JSON：{sum:"今日综述一句",lines:[{em:"一个emoji",name:"玩家名",txt:"一句毒舌"}],fc:"明日玄学预测一句"}。战绩：' + JSON.stringify({rounds:st.rounds, pot:st.pot, players:data});
+    var scopeHint = isAll ? ('这是同阵容累计 ' + allData.totalSessions + ' 场共 ' + st.rounds + ' 局的历史总战绩。') : '这是本场战绩。';
+    var prompt = '你是干瞪眼扑克牌局的毒舌解说员。' + scopeHint + '请生成幽默毒舌日报，好玩但不过界（禁止人身攻击/提家人收入）。只输出严格 JSON：{sum:"综述一句",lines:[{em:"一个emoji",name:"玩家名",txt:"一句毒舌"}],fc:"下回玄学预测一句"}。战绩：' + JSON.stringify({rounds:st.rounds, pot:st.pot, players:data});
     var headers = {'Content-Type':'application/json'};
     var body = cfg.proxy
       ? JSON.stringify({prompt:prompt, model:cfg.model})
@@ -1704,14 +1854,16 @@ async function reviewAI(){
       l.avatar = mp ? mp.avatar : 'spade-ace';
       return l;
     });
-    obj.st = st; obj.ai = true;
+    obj.st = st; obj.ai = true; obj.scope = S.reviewScope || 'today';
     var bk = L.slice().sort(function(a,b){ return b.bombs-a.bombs; })[0];
     var gk = L.slice().sort(function(a,b){ return b.gt-a.gt; })[0];
     obj.bombKing = bk.bombs>0 ? bk : null;
     obj.gtKing   = gk.gt>0 ? gk : null;
     S.aiResult = obj; S.aiBusy = false;
-    S.room.aiCache = {rounds: st.rounds, result: obj};
-    saveRoom(S.room, true);
+    if(!isAll){
+      S.room.aiCache = {rounds: st.rounds, result: obj};
+      saveRoom(S.room, true, {noSync:true});
+    }
     render();
   }catch(e){
     S.aiBusy = false; S.aiView = 'local';
@@ -1739,10 +1891,6 @@ function render(){
   } else if(S.view === 'lobby'){
     tb = '<div class="logo"><span class="suit-dot">♠</span> 干瞪眼牌局俱乐部</div>'
        + '<div class="rc">'+(r ? '<span style="cursor:pointer;color:var(--gold-bright)" onclick="go(\'room\')">返回牌桌 ›</span>' : '离线即开')+'</div>';
-  } else if(S.view === 'groups'){
-    tb = '<div class="back" onclick="go(S.room ? \'room\' : \'lobby\')">← 返回</div>'
-       + '<div class="logo">👥 牌友群与角色库</div>'
-       + '<div class="rc"><span style="cursor:pointer;color:var(--gold-bright)" onclick="openGroupModal()">＋新建群</span></div>';
   } else if(S.view === 'entry'){
     tb = '<div class="back" onclick="go(\'room\')">← 牌桌</div>'
        + '<div class="logo">🃏 第 ' + r.current.idx + ' 局记账</div>'
@@ -1792,7 +1940,6 @@ function render(){
   var ovh = '';
   if(S.modal === 'invite')     ovh = mInvite();
   if(S.modal === 'settle')     ovh = mSettle();
-  if(S.modal === 'settings')   ovh = mSettings();
   if(S.modal === 'setting')    ovh = mSetting();
   if(S.modal === 'history')    ovh = mHistory();
   if(S.modal === 'backup')     ovh = mBackup();
@@ -2170,12 +2317,13 @@ function vRoom(){
 
 function recentTable(n){
   var r = S.room, rs = r.rounds.slice(-n).reverse();
-  var head = '<thead><tr><th style="width:42px">局</th><th>大赢家</th><th class="c" style="width:82px">牌型</th><th class="num" style="width:66px">盘口</th></tr></thead>';
+  var head = '<thead><tr><th style="width:40px">局</th><th>大赢家</th><th class="c" style="width:86px">牌型</th><th class="num" style="width:62px">盘口</th></tr></thead>';
   var body = rs.map(function(rd){
     var wp = playerOf(rd.winnerId);
+    var bshort = bombDesc(rd).replace('普通出完', '普通');
     return '<tr><td style="color:var(--t3);font-weight:700">#'+rd.idx+'</td>'
       + '<td><div class="p-inline">'+avatarHtml(wp.avatar,'xs','gold-ring')+'<b>'+esc(wp.name)+'</b></div></td>'
-      + '<td class="c" style="font-size:11px;color:var(--t2)">'+bombDesc(rd)+'</td>'
+      + '<td class="c" style="font-size:11px;color:var(--t2);white-space:nowrap">'+bshort+'</td>'
       + '<td class="num win">+'+rd.pot+'</td></tr>';
   }).join('');
   return '<table>'+head+'<tbody>'+body+'</tbody></table>';
@@ -2316,18 +2464,18 @@ function persistCurrentEntry(){
     r.current.bomb = d.bomb || 'normal';
     r.current.bombCount = d.bombCount || 0;
     r.current.entries[S.editId] = {remaining:0, guangtou:false, bomb:r.current.bomb, bombCount:r.current.bombCount, at:Date.now()};
-    saveRoom(r);
+    saveRoom(r, false, {noSync:true});
     return;
   }
   if(d.remaining === null || d.remaining < 1){
     if(r.current.entries[S.editId]){
       delete r.current.entries[S.editId];
-      saveRoom(r);
+      saveRoom(r, false, {noSync:true});
     }
     return;
   }
   r.current.entries[S.editId] = {remaining:d.remaining, guangtou:!!d.guangtou, bomb:null, at:Date.now()};
-  saveRoom(r);
+  saveRoom(r, false, {noSync:true});
 }
 function refreshSeat(pid){
   var node = document.getElementById('seat-'+pid);
@@ -2369,11 +2517,16 @@ function designateWinner(pid){
   };
   S.editId = pid;
   resetDraft();
-  saveRoom(r); render();
+  saveRoom(r, false, {noSync:true}); render();
   toast('👑 已指定 ' + nameOf(pid) + ' 为本局大赢家');
 }
 function setRem(v){
-  S.draft.remaining = v;
+  if(S.draft.remaining === v){
+    S.draft.remaining = null;
+    S.draft.guangtou = false;
+  } else {
+    S.draft.remaining = v;
+  }
   persistCurrentEntry();
   render();
 }
@@ -2397,7 +2550,10 @@ function liveRem(el){
 function toggleGT(){
   var was = S.draft.guangtou;
   S.draft.guangtou = !S.draft.guangtou;
-  if(S.draft.guangtou && !was){ fxGuangtou(); checkShame(); }
+  if(S.draft.guangtou && !was){
+    if(S.draft.remaining === null || S.draft.remaining < 1) S.draft.remaining = 5;
+    fxGuangtou(); checkShame();
+  }
   persistCurrentEntry();
   render();
 }
@@ -2407,7 +2563,7 @@ function setBomb(ev, el, k){
   S.room.current.bomb = k;
   if(S.room.current.winnerId === S.editId){
     S.room.current.entries[S.editId] = {remaining:0, guangtou:false, bomb:k, bombCount:0, at:Date.now()};
-    saveRoom(S.room);
+    saveRoom(S.room, false, {noSync:true});
   }
   render();
 }
@@ -2417,7 +2573,7 @@ function setBombStack(el, c){
   S.room.current.bombCount = c;
   if(S.room.current.winnerId === S.editId){
     S.room.current.entries[S.editId] = {remaining:0, guangtou:false, bomb:'normal', bombCount:c, at:Date.now()};
-    saveRoom(S.room);
+    saveRoom(S.room, false, {noSync:true});
   }
   render();
 }
@@ -2427,7 +2583,7 @@ function clearCurrentRound(){
   r.current.winnerId = null;
   r.current.bomb = 'normal';
   r.current.bombCount = 0;
-  saveRoom(r);
+  saveRoom(r, false, {noSync:true});
   resetDraft(); render();
   toast('已清空本局录入');
 }
@@ -2498,6 +2654,7 @@ function undoLastRound(){
   if(!r.rounds.length){ toast('没有可撤销的牌局'); return; }
   if(!confirm('退回修改第 #' + r.rounds[r.rounds.length-1].idx + ' 局？这一局的结算会先撤掉。')) return;
   var last = r.rounds.pop();
+  markDeletedRound(last.rid);
   r.current = {
     idx: last.idx,
     entries: JSON.parse(JSON.stringify(last.entries || {})),
@@ -2518,6 +2675,7 @@ function deleteRound(rid, ev){
   var rd = r.rounds.filter(function(x){ return x.rid === rid; })[0];
   if(!rd) return;
   if(!confirm('确定删除第 #' + rd.idx + ' 局记录？总榜将自动重算。')) return;
+  markDeletedRound(rd.rid);
   r.rounds = r.rounds.filter(function(x){ return x.rid !== rid; });
   r.aiCache = null;
   saveRoom(r); render();
@@ -2592,7 +2750,7 @@ function vStats(){
   }
 
   return segBar
-  + '<div class="sec">🏆 本场战绩 · '+mdot()+'</div>'
+  + '<div class="sec">🏆 本场战绩 · '+esc(roomDateLabel(r))+'</div>'
   + '<div class="metrics">'
   +   '<div class="metric"><i>本场局数</i><b>'+st.rounds+'</b></div>'
   +   '<div class="metric"><i>本场流水</i><b>'+fmtMoney(st.pot, r)+'</b></div>'
@@ -2671,7 +2829,7 @@ function vStatsAllTime(allData){
       +   (s.isCurrent ? '<span class="tagmini gold">本场</span>' : '')
       +   '</div><div style="font-size:11px;color:var(--t3);margin-top:2px">'+esc(s.label)+' · '+s.rounds.length+'局</div></td>'
       + '<td>'+(mvp ? '<div class="p-inline">'+avatarHtml(mvp.avatar,'xs')+'<span style="font-size:12px"><b>'+esc(mvp.name)+'</b> <b class="'+cls(mvp.net)+'">'+fmt(mvp.net)+'</b></span></div>' : '—')+'</td>'
-      + '<td class="num" style="font-size:12px;color:var(--t2)">'+fmtMoney(s.st.pot, r)+' '+(exp?'▾':'▸')+'</td>'
+      + '<td class="num" style="font-size:12px;color:var(--t2);white-space:nowrap">'+fmtMoney(s.st.pot, r)+' '+(exp?'▾':'▸')+'</td>'
       + '</tr>';
     if(exp){
       var lines = s.st.list.map(function(o){
@@ -2687,6 +2845,7 @@ function vStatsAllTime(allData){
     return tr;
   }).join('');
 
+  var trendSvg = buildTrendSvg(r.players, allData.rounds);
   return ''
   + '<div class="squad-bar">'
   +   '<div class="squad-avs">'+chips+'</div>'
@@ -2703,6 +2862,7 @@ function vStatsAllTime(allData){
   + '<div class="card"><table><thead><tr><th style="width:32px">名</th><th>玩家 / 胜率</th>'
   + '<th class="num" style="width:64px">总净赢</th><th class="num" style="width:40px">光头</th><th class="num" style="width:38px">炸</th>'
   + '</tr></thead><tbody>'+rows+'</tbody></table></div>'
+  + (trendSvg ? '<div class="sec">📈 累计输赢走势（共 '+allData.totalRounds+' 局）</div><div class="card">'+trendSvg+'</div>' : '')
   + txHtml
   + '<div class="sec">🏅 历史之最</div>'
   + '<div class="card" style="padding:4px 14px">'
@@ -2712,7 +2872,7 @@ function vStatsAllTime(allData){
   +   '<div class="mline"><span>🔥 历史单局最大盘口</span><b class="win">'+fmtMoney(allData.maxPot, r)+'</b></div>'
   + '</div>'
   + '<div class="sec">🗂 历次交手场次（点开看当场明细）</div>'
-  + '<div class="card"><table><thead><tr><th>日期 / 场次</th><th>当场大赢家</th><th class="num" style="width:74px">流水</th></tr></thead><tbody>'+sessRows+'</tbody></table></div>'
+  + '<div class="card"><table><thead><tr><th>日期 / 场次</th><th>当场大赢家</th><th class="num" style="width:88px">流水</th></tr></thead><tbody>'+sessRows+'</tbody></table></div>'
   + '<div class="row2">'
   +   '<button class="btn" onclick="exportSquadHistoryJSON()">导出 JSON</button>'
   +   '<button class="btn felt-ghost" onclick="copyAllTimeRaw()">复制发群</button>'
@@ -2772,7 +2932,7 @@ function toggleRoundDetail(rid){
 }
 function copySettlements(){
   var st = stats(), r = S.room, txs = calcSettlements(st.list);
-  var t = '【♠️ 干瞪眼平账清单 ' + mdot() + '】共 ' + st.rounds + ' 局\n';
+  var t = '【♠️ 干瞪眼平账清单 ' + roomDateLabel(r) + '】共 ' + st.rounds + ' 局\n';
   txs.forEach(function(x, i){
     t += (i+1) + '. ' + x.from.name + ' → ' + x.to.name + '：' + fmtMoney(x.amt, r) + '\n';
   });
@@ -2784,17 +2944,25 @@ function emptyBox(e, txt){
 }
 
 /* ---------- 6. AI 锐评页（全员头像气泡 + 复制文案 + 战报卡片导出） ---------- */
+function setReviewScope(sc){ S.reviewScope = sc; S.aiView = 'local'; render(); }
 function vReview(){
   if(!S.room){
     return '<div class="empty"><span class="e">💬</span><p>还没有牌桌记录<br>先在大厅选好牌友开桌打几局，再来听毒舌锐评</p>'
       + '<div style="margin-top:16px"><button class="btn" style="max-width:200px;margin:0 auto" onclick="go(\'lobby\')">🃏 去大厅开桌</button></div></div>';
   }
-  if(S.aiBusy) return '<div class="sec">💬 AI 锐评 · '+mdot()+'</div>'
+  var r = S.room, scope = S.reviewScope || 'today';
+  var segBar = '<div class="segbar">'
+    + '<div class="seg'+(scope==='today'?' on':'')+'" onclick="setReviewScope(\'today\')">本场锐评</div>'
+    + '<div class="seg'+(scope==='all'?' on':'')+'" onclick="setReviewScope(\'all\')">同阵容历史总评</div>'
+    + '</div>';
+  var titleTag = scope === 'all' ? '同阵容历史总评' : ('牌桌锐评 · ' + roomDateLabel(r));
+  if(S.aiBusy) return segBar + '<div class="sec">💬 '+esc(titleTag)+'</div>'
     + '<div class="empty"><span class="e">🤖</span><p>毒舌解说员正在疯狂码字中……<br>稍候片刻</p></div>';
-  var v = (S.aiView==='ai' && S.aiResult) ? S.aiResult : reviewLocal();
-  if(!v) return emptyBox('💬','至少结算 1 局才能生成锐评<br>牌桌需要素材才能开麦毒舌');
-  var h = '<div class="sec">💬 牌桌锐评 · '+mdot()+'</div>'
-    + '<div class="bigtitle">🎙️ 今日综述</div>'
+  var v = (S.aiView==='ai' && S.aiResult && (S.aiResult.scope||'today')===scope) ? S.aiResult : reviewLocal(scope);
+  if(!v) return segBar + emptyBox('💬','至少结算 1 局才能生成锐评<br>牌桌需要素材才能开麦毒舌');
+  var h = segBar
+    + '<div class="sec">💬 '+esc(titleTag)+'</div>'
+    + '<div class="bigtitle">🎙️ '+(scope==='all'?'历史总综述':'本场综述')+'</div>'
     + '<div class="bubwrap"><div class="bub b-o"><span class="em">🎙️</span>“'+esc(v.sum)+'”</div></div>'
     + '<div class="bigtitle">🗣️ 牌友逐一点评</div>';
   v.lines.forEach(function(l, i){
@@ -2804,7 +2972,7 @@ function vReview(){
        + '</div>';
   });
   if(v.bombKing || v.gtKing){
-    h += '<div class="bigtitle">🏅 今日名场面</div><div class="bubwrap">'
+    h += '<div class="bigtitle">🏅 '+(scope==='all'?'历史名场面':'本场名场面')+'</div><div class="bubwrap">'
        + '<div class="bub b-g">'
        + (v.bombKing ? '<span class="em">💣</span>“炸弹王 '+esc(v.bombKing.name)+'，'+v.bombKing.bombs+' 记重锤，牌桌都被震歪了。”'+(v.gtKing?'<br>':'') : '')
        + (v.gtKing ? '<span class="em">💀</span>“光头王 '+esc(v.gtKing.name)+'，'+v.gtKing.gt+' 次一张未出，堪称行为艺术。”' : '')
@@ -2825,9 +2993,11 @@ function vReview(){
 }
 function reroll(){ S.aiView = 'local'; S.reviewSeed = Math.floor(Math.random()*9999); render(); }
 function copyReviewText(){
-  var v = (S.aiView==='ai' && S.aiResult) ? S.aiResult : reviewLocal();
+  var scope = S.reviewScope || 'today';
+  var v = (S.aiView==='ai' && S.aiResult && (S.aiResult.scope||'today')===scope) ? S.aiResult : reviewLocal(scope);
   if(!v) return;
-  var t = '【♠️ 干瞪眼今日毒舌战报 ' + mdot() + '】\n'
+  var head = scope === 'all' ? '干瞪眼同阵容历史毒舌总评' : ('干瞪眼毒舌战报 ' + roomDateLabel(S.room));
+  var t = '【♠️ ' + head + '】\n'
         + '🎙️ ' + v.sum + '\n\n';
   v.lines.forEach(function(l){ t += (l.em||'💬') + ' ' + l.name + '：' + l.txt + '\n'; });
   t += '\n🔮 ' + v.fc;
@@ -2977,7 +3147,8 @@ function posterFont(px, weight){
 function posterNetColor(n){
   return n > 0 ? '#FF8A80' : (n < 0 ? '#8EBEFF' : '#C9C3B4');
 }
-function renderSessionPoster(room){
+function renderSessionPoster(room, opts){
+  opts = opts || {};
   var rounds = (room.rounds || []).slice();
   if(!rounds.length) return Promise.reject('empty');
   var st = statsForRounds(room.players, rounds);
@@ -2993,6 +3164,12 @@ function renderSessionPoster(room){
   var day = room.day || (rounds[rounds.length-1].at ? dayKeyOf(rounds[rounds.length-1].at) : '');
   var byId = {};
   room.players.forEach(function(p){ byId[p.id] = p; });
+  var compact = !!opts.compact;
+  /* 超长场次保护：超过 25 局时完整模式也截断为最高盘口 Top 5 + 最近 15 局，防 iOS Canvas 4096px 崩溃 */
+  var displayRounds = compact
+    ? []
+    : (rounds.length > 25 ? rounds.slice(-20).reverse() : rounds.slice().reverse());
+  var truncatedCount = (!compact && rounds.length > 25) ? (rounds.length - 20) : 0;
   return Promise.all(list.map(function(p){ return loadAvatarImage(p.avatar); })).then(function(imgs){
     var W = 750, pad = 48, inner = W - pad * 2;
     var measure = document.createElement('canvas').getContext('2d');
@@ -3011,15 +3188,18 @@ function renderSessionPoster(room){
       });
       return rows;
     }
-    var roundBlocks = rounds.slice().reverse().map(function(rd){
+    var roundBlocks = displayRounds.map(function(rd){
       return {rd: rd, rows: chipRows(rd)};
     });
     var H = 210;
     H += 54 + list.length * 96;
     if(txs.length) H += 54 + txs.length * 48;
     H += 54 + 3 * 46;
-    H += 54;
-    roundBlocks.forEach(function(b){ H += 46 + b.rows * 30 + 16; });
+    if(roundBlocks.length){
+      H += 54;
+      roundBlocks.forEach(function(b){ H += 46 + b.rows * 30 + 16; });
+      if(truncatedCount) H += 36;
+    }
     H += 90;
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
@@ -3033,7 +3213,7 @@ function renderSessionPoster(room){
     ctx.textAlign = 'center';
     ctx.fillStyle = '#F7D774';
     ctx.font = posterFont(26, 700);
-    ctx.fillText('干瞪眼 · 本场战绩', W/2, y);
+    ctx.fillText(compact ? '干瞪眼 · 本场精简战报' : '干瞪眼 · 本场战绩', W/2, y);
     y += 58;
     ctx.fillStyle = '#FFFDF5';
     ctx.font = posterFont(44, 900);
@@ -3109,37 +3289,46 @@ function renderSessionPoster(room){
       ctx.fillText(line, pad, y + 30);
       y += 46;
     });
-    section('逐局明细');
-    roundBlocks.forEach(function(block){
-      var rd = block.rd;
-      var wp = byId[rd.winnerId];
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#F7D774';
-      ctx.font = posterFont(22, 800);
-      var head = '#' + rd.idx + '   ' + (rd.at ? hhmm(rd.at) : '') + '   ' + (wp ? wp.name : '赢家');
-      ctx.fillText(head, pad, y + 26);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = 'rgba(247,244,234,.8)';
-      ctx.font = posterFont(20, 600);
-      ctx.fillText(posterBombText(rd) + '   +' + rd.pot, W - pad, y + 26);
-      y += 40;
-      var ids = Object.keys(rd.results || {}).sort(function(a,b){ return rd.results[b] - rd.results[a]; });
-      ctx.font = posterFont(20, 600);
-      var x = pad;
-      ids.forEach(function(id){
-        var p = byId[id];
-        var e = (rd.entries || {})[id] || {};
-        var label = (p ? p.name : '牌友') + ' ' + fmt(rd.results[id]);
-        if(id !== rd.winnerId && e.guangtou) label += ' 光头';
-        var w = ctx.measureText(label).width + 22;
-        if(x > pad && x + w > W - pad){ x = pad; y += 30; }
+    if(roundBlocks.length){
+      section(truncatedCount ? ('最近 20 局明细（共 ' + rounds.length + ' 局）') : '逐局明细');
+      roundBlocks.forEach(function(block){
+        var rd = block.rd;
+        var wp = byId[rd.winnerId];
         ctx.textAlign = 'left';
-        ctx.fillStyle = posterNetColor(rd.results[id]);
-        ctx.fillText(label, x, y + 22);
-        x += w;
+        ctx.fillStyle = '#F7D774';
+        ctx.font = posterFont(22, 800);
+        var head = '#' + rd.idx + '   ' + (rd.at ? hhmm(rd.at) : '') + '   ' + (wp ? wp.name : '赢家');
+        ctx.fillText(head, pad, y + 26);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = 'rgba(247,244,234,.8)';
+        ctx.font = posterFont(20, 600);
+        ctx.fillText(posterBombText(rd) + '   +' + rd.pot, W - pad, y + 26);
+        y += 40;
+        var ids = Object.keys(rd.results || {}).sort(function(a,b){ return rd.results[b] - rd.results[a]; });
+        ctx.font = posterFont(20, 600);
+        var x = pad;
+        ids.forEach(function(id){
+          var p = byId[id];
+          var e = (rd.entries || {})[id] || {};
+          var label = (p ? p.name : '牌友') + ' ' + fmt(rd.results[id]);
+          if(id !== rd.winnerId && e.guangtou) label += ' 光头';
+          var w = ctx.measureText(label).width + 22;
+          if(x > pad && x + w > W - pad){ x = pad; y += 30; }
+          ctx.textAlign = 'left';
+          ctx.fillStyle = posterNetColor(rd.results[id]);
+          ctx.fillText(label, x, y + 22);
+          x += w;
+        });
+        y += 30 + 16;
       });
-      y += 30 + 16;
-    });
+      if(truncatedCount){
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(247,244,234,.6)';
+        ctx.font = posterFont(19, 600);
+        ctx.fillText('其余较早 ' + truncatedCount + ' 局请在网页逐局明细中查看', W/2, y + 22);
+        y += 36;
+      }
+    }
     y += 20;
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(247,215,116,.85)';
@@ -3148,14 +3337,19 @@ function renderSessionPoster(room){
     return c.toDataURL('image/jpeg', 0.9);
   });
 }
-function shareSessionPoster(){
+function shareSessionPoster(forceCompact){
   var room = S.room;
   if(!room || !room.rounds || !room.rounds.length){ toast('本场还没有结算过的牌局'); return; }
-  toast('正在画本场长图…');
-  renderSessionPoster(room).then(function(url){
+  var compact = (forceCompact !== undefined) ? !!forceCompact : (room.rounds.length > 20);
+  S.posterCompact = compact;
+  toast(compact ? '正在画精简战报…' : '正在画本场长图…');
+  renderSessionPoster(room, {compact: compact}).then(function(url){
     S.posterUrl = url;
     openModal('poster');
   }).catch(function(){ toast('还没有可生成海报的牌局'); });
+}
+function togglePosterMode(){
+  shareSessionPoster(!S.posterCompact);
 }
 function sharePosterFile(){
   if(!S.posterUrl){ toast('请先生成海报'); return; }
@@ -3170,12 +3364,15 @@ function sharePosterFile(){
 }
 function mPoster(){
   return '<div class="modal" onclick="event.stopPropagation()">'
-  + '<div class="mh">本场长图<span class="x" onclick="closeModal()">×</span></div>'
+  + '<div class="mh">'+(S.posterCompact?'精简战报':'本场长图')+'<span class="x" onclick="closeModal()">×</span></div>'
   + '<div class="mb" style="padding:12px">'
   +   '<img class="poster-shot" src="'+S.posterUrl+'" alt="本场战绩长图">'
   +   '<div class="hint">在微信里长按图片，即可保存或转发到群。</div>'
   + '</div>'
-  + '<div class="mf"><button class="btn" onclick="sharePosterFile()">转发 / 保存</button></div></div>';
+  + '<div class="mf"><div class="row2" style="margin:0">'
+  +   '<button class="btn ghost sm" onclick="togglePosterMode()">'+(S.posterCompact?'含逐局明细':'切精简战报')+'</button>'
+  +   '<button class="btn sm" onclick="sharePosterFile()">转发 / 保存</button>'
+  + '</div></div></div>';
 }
 
 function mEditGroup(){
@@ -3221,77 +3418,6 @@ function mEditPlayer(){
   +   '</div>'
   + '</div>'
   + '<div class="mf"><button class="btn" onclick="saveRoomPlayerEdit()">保存修改</button></div></div>';
-}
-
-function mSettings(){
-  var r = S.room, ai = loadAI();
-  var roomFields = r ? (''
-    + '<div class="field" style="margin-top:10px"><label>底分（每张剩牌）</label><input id="s-base" type="number" min="0.1" step="0.5" value="'+r.base+'"></div>'
-    + '<div class="field"><label>显示单位</label><select id="s-unit">'
-    +   '<option value="分" '+(r.unit==='分'?'selected':'')+'>分（纯娱乐计分）</option>'
-    +   '<option value="¥" '+(r.unit==='¥'?'selected':'')+'>¥（金额显示）</option>'
-    + '</select></div>'
-    + '<div class="field"><label>炸弹翻倍规则</label><select id="s-bmode">'
-    +   '<option value="max" '+(r.bombMode!=='stack'?'selected':'')+'>赢家最后一手牌型（3炸×2 / 4炸×3 / 5炸×4 / 6炸×5）</option>'
-    +   '<option value="stack" '+(r.bombMode==='stack'?'selected':'')+'>整局炸弹叠乘（1炸×2 / 2炸×4 / 3炸×8…）</option>'
-    + '</select></div>'
-    + '<div class="field"><label>单局封顶倍数（0 表示不封顶）</label><input id="s-maxm" type="number" min="0" step="1" value="'+(r.maxMult||0)+'"></div>'
-  ) : '<div class="hint" style="margin:8px 0 0">进入具体牌桌后可单独调整底分、单位与炸弹倍数规则。</div>';
-
-  var roomBtns = r ? (''
-    + '<div class="row2">'
-    +   '<button class="btn ghost sm" onclick="openModal(\'history\')">🗂 历史归档 ('+r.history.length+')</button>'
-    +   '<button class="btn danger sm" onclick="resetToday()">归档重置今日</button>'
-    + '</div>'
-    + '<div class="row2"><button class="btn ghost sm" onclick="leaveRoom()">返回大厅</button></div>'
-  ) : '';
-
-  return '<div class="modal" onclick="event.stopPropagation()">'
-  + '<div class="mh">⚙️ '+(r?'牌桌与系统设置':'系统设置')+'<span class="x" onclick="closeModal()">×</span></div>'
-  + '<div class="mb">'
-  +   '<div class="sw-row"><div><div class="sw-t">🔊 音效彩蛋</div><div class="sw-d">炸弹爆炸、光头嘲讽、胜利礼花音效</div></div>'
-  +     '<label class="sw"><input id="s-snd" type="checkbox" '+(FX.muted?'':'checked')+'><span></span></label></div>'
-  +   roomFields
-  +   '<div class="dvd">💾 数据备份</div>'
-  +   '<button class="btn ghost sm" onclick="openModal(\'backup\')">💾 备份 / 恢复（含牌友群与战绩）</button>'
-  +   '<div class="dvd">🤖 真实大模型 AI 毒舌</div>'
-  +   '<div class="sw-row"><div><div class="sw-t">启用大模型 AI 锐评</div><div class="sw-d">未配置或失败时自动回退本地毒舌</div></div>'
-  +     '<label class="sw"><input id="a-on" type="checkbox" '+(ai.on?'checked':'')+'><span></span></label></div>'
-  +   '<div class="field" style="margin-top:8px"><label>接口地址（OpenAI 兼容）</label><input id="a-base" value="'+esc(ai.base)+'"></div>'
-  +   '<div class="field"><label>API Key</label><input id="a-key" type="password" placeholder="sk-..." value="'+esc(ai.key)+'"></div>'
-  +   '<div class="field"><label>模型名</label><input id="a-model" value="'+esc(ai.model)+'"></div>'
-  +   '<div class="sw-row"><div><div class="sw-t">走本地代理</div><div class="sw-d">隐藏 Key 并绕过浏览器 CORS 限制</div></div>'
-  +     '<label class="sw"><input id="a-proxy" type="checkbox" '+(ai.proxy?'checked':'')+'><span></span></label></div>'
-  + '</div>'
-  + '<div class="mf">'
-  +   '<button class="btn" onclick="saveAllSettings()">💾 保存全部设置</button>'
-  +   roomBtns
-  + '</div></div>';
-}
-
-function saveAllSettings(){
-  var r = S.room;
-  setMute(!document.getElementById('s-snd').checked);
-  if(r){
-    var base = parseFloat(document.getElementById('s-base').value);
-    if(!base || base <= 0){ toast('底分必须大于 0'); return; }
-    r.base = round2(base);
-    r.unit = document.getElementById('s-unit').value || '分';
-    r.bombMode = document.getElementById('s-bmode').value || 'max';
-    r.maxMult = Math.max(0, parseInt(document.getElementById('s-maxm').value, 10) || 0);
-    saveRoom(r);
-  }
-
-  var cfg = loadAI();
-  cfg.on = document.getElementById('a-on').checked;
-  cfg.proxy = document.getElementById('a-proxy').checked;
-  cfg.base = (document.getElementById('a-base').value || '').trim() || cfg.base;
-  cfg.key = (document.getElementById('a-key').value || '').trim();
-  cfg.model = (document.getElementById('a-model').value || '').trim() || cfg.model;
-  saveAI(cfg);
-
-  closeModal(); render();
-  toast('全部设置已保存');
 }
 
 function resetToday(){
@@ -3618,14 +3744,29 @@ function doImportBody(text, opts){
     });
     saveRoster(S.roster);
   }
+  var tomb = mergeTombstones(data.deleted);
   var rooms = data.rooms || {}, codes = Object.keys(rooms);
   var added = 0, merged = 0;
   codes.forEach(function(code){
     var src = rooms[code]; if(!src || !src.code) return;
+    var delRoomAt = tomb.rooms && tomb.rooms[code];
+    if(delRoomAt && (src.createdAt || 0) <= delRoomAt) return;
+    src = JSON.parse(JSON.stringify(src));
+    src.rounds = (src.rounds || []).filter(function(rd){
+      var rid = rd.rid || (code + '-' + rd.idx + '-' + (rd.at || 0));
+      return !(tomb.rids && tomb.rids[rid]);
+    });
+    (src.history || []).forEach(function(h){
+      h.rounds = (h.rounds || []).filter(function(rd){
+        var rid = rd.rid || (code + '-' + rd.idx + '-' + (rd.at || 0));
+        return !(tomb.rids && tomb.rids[rid]);
+      });
+    });
     var cur = loadRoom(code);
     if(!cur){ LS.setItem(roomKey(code), JSON.stringify(normalizeRoom(src))); added++; }
-    else { saveRoom(mergeRoom(cur, src), true); merged++; }
+    else { saveRoom(mergeRoom(cur, src), true, {noSync:true}); merged++; }
   });
+  pruneByTombstones(tomb);
   if(data.ai && !LS.getItem('gdy_ai')) LS.setItem('gdy_ai', JSON.stringify(data.ai));
   if(S.room && rooms[S.room.code]){ var f = loadRoom(S.room.code); if(f) S.room = f; }
   if(migrateRosterIdentity(S.roster)) saveRoster(S.roster);
@@ -3809,14 +3950,14 @@ function vMine(){
           : '');
     var rows = rec.sessions.map(function(s){
       var tag = s.core ? '常玩四人' : ('同桌 ' + (s.mates || '其他牌友'));
-      return '<tr><td><div>'+esc(s.day || '未标日期')+(s.archived?' 归档':'')+'</div>'
+      return '<tr class="clickable" onclick="openRoomStats(\''+esc(s.code)+'\')"><td><div>'+esc(s.day || '未标日期')+(s.archived?' 归档':'')+'</div>'
         + '<div style="font-size:11px;color:var(--t3);margin-top:2px">'+esc(tag)+'</div></td>'
         + '<td class="c">'+s.played+'</td>'
         + '<td class="c">'+s.wins+'</td>'
-        + '<td class="num '+cls(s.net)+'">'+fmt(s.net)+'</td></tr>';
+        + '<td class="num '+cls(s.net)+'">'+fmt(s.net)+' ›</td></tr>';
     }).join('');
     var table = rec.sessions.length
-      ? '<div class="card"><table><thead><tr><th>日期</th><th class="c">参与局数</th><th class="c">胜局</th><th class="num">净赢</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+      ? '<div class="card"><table><thead><tr><th>日期（点行看当场）</th><th class="c">参与局数</th><th class="c">胜局</th><th class="num">净赢</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
       : '<div class="empty"><span class="e">♠</span><p>'+(S.histState==='loading'?'正在整理牌局':'还没有找到这个角色参与的牌局')+'</p></div>';
     var mix = sum.other
       ? '<div class="hint">常玩四人一共 '+sum.core+' 场。另外 '+sum.other+' 场是别的牌友，写在日期下面，没有并进这四个人的总账。</div>'
@@ -3826,18 +3967,29 @@ function vMine(){
       +   avatarHtml(me.avatar, 'lg', 'gold-ring')
       +   '<div style="flex:1"><div class="wb-tag">默认角色</div><div class="wb-name">'+esc(me.name)+'</div>'
       +   '<div class="wb-sub">'+sum.sessions+' 场 · '+sum.played+' 局</div></div></div>'
-      + '<div class="metrics">'
+      + '<div class="metrics metrics-5">'
       +   '<div class="metric"><i>参与场次</i><b>'+sum.sessions+'</b></div>'
-      +   '<div class="metric"><i>常玩四人</i><b>'+sum.core+'</b></div>'
       +   '<div class="metric"><i>参与局数</i><b>'+sum.played+'</b></div>'
       +   '<div class="metric"><i>胜局</i><b>'+sum.wins+'</b></div>'
-      +   '<div class="metric"><i>净赢</i><b class="'+cls(sum.net)+'">'+fmt(sum.net)+'</b></div>'
+      +   '<div class="metric"><i>常玩四人</i><b>'+sum.core+'场</b></div>'
+      +   '<div class="metric span2"><i>累计净赢</i><b class="'+cls(sum.net)+'">'+fmt(sum.net)+'</b></div>'
       + '</div>';
     detail = '<div class="sec">'+esc(me.name)+' 的各场明细</div>' + table + mix;
   }
   return head + detail + vGroups(me)
     + '<div class="sec">设置</div>'
     + '<div class="card">' + settingLine('设置', '牌桌、音效、备份、AI', 'openMineSettings()') + '</div>';
+}
+function openRoomStats(code){
+  var r = loadRoom(code);
+  if(!r){ toast('没有找到这场牌局'); return; }
+  S.room = r;
+  var act = activePlayers(r);
+  S.editId = (act[0] && act[0].id) || (r.players[0] && r.players[0].id) || null;
+  LS.setItem('gdy_last', r.code);
+  openChannel(r.code);
+  S.statsScope = 'today';
+  go('stats');
 }
 function openMineSettings(){
   S.bootTable = false;
@@ -3869,10 +4021,17 @@ function vMySettings(){
     + settingLine('历史归档', r ? (r.history.length + ' 条') : '未开桌', "openSetting('history')")
     + settingLine('归档重置今日', r ? (r.rounds.length + ' 局') : '未开桌', "openSetting('reset')")
     + settingLine('返回首页', r ? (r.name || '当前牌桌') : '未开桌', "openSetting('leave')");
+  var syncTxt = !loadSyncToken()
+    ? '未填写'
+    : (S.syncStatus === 'syncing' ? '同步中…'
+      : (S.syncStatus === 'error' ? '上次失败'
+        : (S.syncLastAt ? ('已同步 ' + hhmm(S.syncLastAt)) : '已填写')));
   var sysRows = ''
     + settingLine('音效彩蛋', FX.muted ? '关' : '开', "openSetting('sound')")
     + settingLine('备份与恢复', '导出或导入', "openSetting('backup')")
-    + settingLine('写回线上', loadSyncToken() ? '已填写' : '未填写', "openSetting('syncToken')");
+    + settingLine('写回线上', syncTxt, "openSetting('syncToken')")
+    + (loadSyncToken() ? settingLine('立即写回线上', S.syncStatus==='syncing'?'进行中':'点此推送', "pushLedger()") : '')
+    + settingLine('拉取最新账本', S.histState==='ready'?'从线上刷新':'读取中', "refreshPublishedLedger(true)");
   var aiRows = ''
     + settingLine('启用 AI 锐评', ai.on ? '开' : '关', "openSetting('aiOn')")
     + settingLine('接口地址', ai.base || '未填写', "openSetting('aiBase')")
@@ -3991,6 +4150,7 @@ var ledgerImporting = false;
 var ledgerTimer = null;
 var ledgerBusy = false;
 var ledgerAgain = false;
+var ledgerPushedAt = 0;
 var LEDGER_REPO = 'Yvonnewll/gdy-poker';
 var LEDGER_PATH = 'data/history.json';
 function loadSyncToken(){ return (LS.getItem('gdy_sync_token') || '').trim(); }
@@ -4005,18 +4165,30 @@ function scheduleLedgerSync(){
     return;
   }
   if(ledgerTimer) clearTimeout(ledgerTimer);
-  ledgerTimer = setTimeout(function(){ ledgerTimer = null; pushLedger(); }, 1500);
+  ledgerTimer = setTimeout(function(){ ledgerTimer = null; pushLedger(); }, 1800);
 }
 function ledgerFingerprint(){
   var rooms = allRooms();
-  return Object.keys(rooms).sort().map(function(code){
+  var tomb = loadTombstones();
+  var rPart = Object.keys(rooms).sort().map(function(code){
     var r = rooms[code];
     var last = 0;
     (r.rounds || []).forEach(function(rd){ if((rd.at || 0) > last) last = rd.at; });
     return code + ':' + (r.name || '') + ':' + (r.rounds || []).length + ':' + last + ':' + (r.base || '');
   }).join('|');
+  var tPart = Object.keys(tomb.rids || {}).length + '/' + Object.keys(tomb.rooms || {}).length;
+  return rPart + '#' + tPart;
 }
 function buildPublishedHistory(){
+  var rawRooms = allRooms(), cleanRooms = {};
+  Object.keys(rawRooms).forEach(function(code){
+    var rm = JSON.parse(JSON.stringify(rawRooms[code]));
+    var maxIdx = (rm.rounds || []).reduce(function(m, x){ return Math.max(m, x.idx || 0); }, 0);
+    /* 不把未录入完成的半成品草稿推到线上，避免他人打开看到“已暂存 1/4 人” */
+    rm.current = {idx: maxIdx + 1, entries:{}, winnerId:null, bomb:'normal', bombCount:0};
+    rm.aiCache = null;
+    cleanRooms[code] = rm;
+  });
   return {
     app:'gdy-score',
     version:2,
@@ -4026,8 +4198,9 @@ function buildPublishedHistory(){
       aliases:{'丁大爷':'定定','丽子':'小丽'},
       unmappedNames:['小刘','小谷']
     },
+    deleted: loadTombstones(),
     roster: S.roster,
-    rooms: allRooms()
+    rooms: cleanRooms
   };
 }
 function utf8ToB64(str){
@@ -4064,17 +4237,35 @@ function pushLedger(){
   if(S.histState !== 'ready'){ S.ledgerAfterReady = true; return; }
   if(ledgerBusy){ ledgerAgain = true; return; }
   ledgerBusy = true;
+  S.syncStatus = 'syncing'; S.syncMsg = '正在写回线上…';
   var url = 'https://api.github.com/repos/' + LEDGER_REPO + '/contents/' + LEDGER_PATH;
-  function finish(msg){
+  function finish(ok, msg){
     ledgerBusy = false;
+    S.syncStatus = ok ? 'ok' : 'error';
+    S.syncMsg = msg || '';
+    if(ok){
+      ledgerPushedAt = Date.now();
+      S.syncLastAt = ledgerPushedAt;
+    }
     if(msg) toast(msg);
+    if(S.view === 'mine' && S.minePage === 'settings') render();
     if(ledgerAgain){
       ledgerAgain = false;
       scheduleLedgerSync();
     }
   }
+  function mergeRemote(remote){
+    if(!remote || !remote.content) return;
+    try{
+      var remoteData = JSON.parse(b64ToUtf8(remote.content));
+      if(remoteData && remoteData.merge) ledgerMeta = remoteData.merge;
+      doImport(remoteData, {quiet:true});
+      if(S.room){ var fresh = loadRoom(S.room.code); if(fresh) S.room = fresh; }
+    }catch(e){}
+  }
   function putWithSha(sha, attempt){
-    var content = utf8ToB64(JSON.stringify(buildPublishedHistory(), null, 2) + '\n');
+    /* 紧凑 JSON 序列化，比带缩进节省 60%+ 体积，避免长期使用触发 GitHub 1MB API 限制 */
+    var content = utf8ToB64(JSON.stringify(buildPublishedHistory()));
     return fetch(url, {
       method:'PUT',
       headers: ledgerHeaders(token),
@@ -4085,12 +4276,11 @@ function pushLedger(){
         branch:'main'
       })
     }).then(function(res){
-      if(res.status === 409 && attempt < 1){
+      if(res.status === 409 && attempt < 2){
         return fetch(url + '?ref=main', {headers: ledgerHeaders(token)})
           .then(function(getRes){ if(!getRes.ok) throw new Error(String(getRes.status)); return getRes.json(); })
           .then(function(remote){
-            try{ doImport(JSON.parse(b64ToUtf8(remote.content)), {quiet:true}); }catch(e){}
-            if(S.room){ var fresh = loadRoom(S.room.code); if(fresh) S.room = fresh; }
+            mergeRemote(remote);
             render();
             return putWithSha(remote.sha, attempt + 1);
           });
@@ -4101,15 +4291,22 @@ function pushLedger(){
   }
   fetch(url + '?ref=main', {headers: ledgerHeaders(token)})
     .then(function(res){ if(!res.ok) throw new Error(String(res.status)); return res.json(); })
-    .then(function(remote){ return putWithSha(remote.sha, 0); })
-    .then(function(){ finish('已写回线上。别人重新打开链接，大约一分钟后能看到'); })
+    .then(function(remote){
+      /* 首次 PUT 前即先合并远端，避免多手机轮流记账互相覆盖 */
+      mergeRemote(remote);
+      return putWithSha(remote.sha, 0);
+    })
+    .then(function(){ finish(true, '已写回线上（约 30~60 秒后全员可见）'); })
     .catch(function(err){
       var status = parseInt(err && err.message, 10);
-      finish(ledgerErrorText(status));
+      finish(false, ledgerErrorText(status));
     });
 }
-function refreshPublishedLedger(){
-  if(S.histState !== 'ready' || ledgerBusy || S.view === 'entry' || S.modal) return;
+function refreshPublishedLedger(manual){
+  if(S.histState !== 'ready' || ledgerBusy) return;
+  if(!manual && (S.view === 'entry' || S.modal)) return;
+  /* 刚写回线上 90 秒内跳过自动 CDN 轮询，防止 GitHub Pages 未构建完拉回旧账本 */
+  if(!manual && ledgerPushedAt && (Date.now() - ledgerPushedAt < 90000)) return;
   var before = ledgerFingerprint();
   fetch('data/history.json?t=' + Date.now(), {cache:'no-store'})
     .then(function(res){ if(!res.ok) throw new Error('status'); return res.json(); })
@@ -4117,9 +4314,11 @@ function refreshPublishedLedger(){
       if(data && data.merge) ledgerMeta = data.merge;
       doImport(data, {quiet:true});
       if(S.room){ var fresh = loadRoom(S.room.code); if(fresh) S.room = fresh; }
-      if(ledgerFingerprint() !== before && S.view !== 'entry' && !S.modal) render();
+      var changed = ledgerFingerprint() !== before;
+      if(manual) toast(changed ? '已同步到线上最新账本' : '当前已是最新账本');
+      if((changed || manual) && S.view !== 'entry' && !S.modal) render();
     })
-    .catch(function(){});
+    .catch(function(){ if(manual) toast('拉取线上账本失败，请稍后重试'); });
 }
 function loadPublishedHistory(){
   S.histState = 'loading';
