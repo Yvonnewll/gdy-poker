@@ -31,39 +31,40 @@
   --shadow-card:0 6px 20px rgba(4,18,12,.22), 0 1px 0 rgba(255,255,255,.65) inset;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%}
+html,body{margin:0;padding:0;height:auto;min-height:100%}
 body{
   background:radial-gradient(circle at 50% 0%, #153F2F 0%, #071912 100%);
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   color:var(--t1);
   display:flex;justify-content:center;align-items:flex-start;
-  min-height:100vh;
+  min-height:100vh;min-height:100dvh;
+  overflow-x:hidden;
 }
 
 /* ---------- 手机壳 / 牌桌台面 ---------- */
+/* 整页滚动，不要把内容锁在内部滚动区。安卓系统长截图只拼接窗口滚动，内部 overflow 会被截成一屏。 */
 #phone{
-  width:100%;max-width:440px;height:100vh;height:100dvh;
+  width:100%;max-width:440px;min-height:100vh;min-height:100dvh;height:auto;
   background:
     radial-gradient(ellipse at 50% 12%, rgba(28,104,74,.48) 0%, rgba(12,41,30,0) 64%),
     linear-gradient(180deg, var(--felt) 0%, var(--felt-deep) 100%);
   display:flex;flex-direction:column;
   position:relative;
   box-shadow:0 16px 60px rgba(0,0,0,.55);
-  overflow:hidden;
 }
-/* 细腻牌桌暗纹花色水印 */
+/* 细腻牌桌暗纹花色水印。固定在视口，避免撑高页面或被长截图重复拼接。 */
 #phone::before{
   content:"♠  ♥  ♣  ♦";
-  position:absolute;inset:0;pointer-events:none;
+  position:fixed;left:50%;top:0;transform:translateX(-50%) rotate(-16deg) scale(1.15);
+  width:100%;max-width:440px;height:100vh;height:100dvh;pointer-events:none;
   font-size:64px;letter-spacing:24px;line-height:2.4;
   color:rgba(255,255,255,.024);
   display:flex;align-items:center;justify-content:center;
-  transform:rotate(-16deg) scale(1.25);
-  z-index:0;
+  overflow:hidden;z-index:0;
 }
 @media(min-width:520px){
-  body{align-items:center;padding:20px 0}
-  #phone{height:88vh;max-height:920px;border-radius:26px;border:1px solid rgba(229,184,75,.28)}
+  body{padding:20px 0}
+  #phone{min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px);border-radius:26px;border:1px solid rgba(229,184,75,.28)}
 }
 
 /* ---------- 顶栏 ---------- */
@@ -72,7 +73,7 @@ body{
   background:linear-gradient(180deg, rgba(10,33,24,.96) 0%, rgba(14,47,34,.92) 100%);
   border-bottom:1px solid rgba(229,184,75,.24);
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 14px;position:relative;z-index:5;color:#F7F4EA;
+  padding:0 14px;position:sticky;top:0;z-index:5;color:#F7F4EA;
 }
 .topbar .logo{font-size:16px;font-weight:800;letter-spacing:.4px;display:flex;align-items:center;gap:6px}
 .topbar .suit-dot{color:var(--gold);font-size:17px}
@@ -91,18 +92,19 @@ body{
 
 /* ---------- 主内容区 ---------- */
 main{
-  flex:1 1 auto;overflow-y:auto;padding:14px 14px 24px;
-  -webkit-overflow-scrolling:touch;position:relative;z-index:2;
+  flex:1 0 auto;overflow:visible;padding:14px 14px 24px;
+  position:relative;z-index:2;
 }
 
 /* ---------- 底部 Tab ---------- */
 .tabbar{
   flex:0 0 auto;
+  margin-top:auto;
   min-height:60px;
   padding-bottom:env(safe-area-inset-bottom, 0px);
   background:rgba(9,31,22,.96);
   border-top:1px solid rgba(229,184,75,.22);
-  display:flex;position:relative;z-index:5;
+  display:flex;position:sticky;bottom:0;z-index:5;
   backdrop-filter:blur(10px);
 }
 .tabbar div{
@@ -504,8 +506,9 @@ input.rem{-moz-appearance:textfield;appearance:textfield}
   background:rgba(0,0,0,.28);border:1px solid rgba(229,184,75,.28);
 }
 .seg{
-  flex:1;text-align:center;padding:8px 6px;border-radius:9px;cursor:pointer;
-  font-size:12px;font-weight:800;color:rgba(247,244,234,.72);transition:.15s;
+  flex:1;text-align:center;padding:9px 4px;border-radius:9px;cursor:pointer;
+  font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;
+  color:rgba(247,244,234,.72);transition:.15s;
 }
 .seg.on{
   background:linear-gradient(180deg, #F0C65A 0%, #D49B2A 100%);
@@ -524,7 +527,7 @@ input.rem{-moz-appearance:textfield;appearance:textfield}
 
 /* ---------- 弹窗 ---------- */
 .mask{
-  position:absolute;inset:0;background:rgba(4,16,11,.68);backdrop-filter:blur(3px);
+  position:fixed;inset:0;background:rgba(4,16,11,.68);backdrop-filter:blur(3px);
   display:flex;align-items:center;justify-content:center;padding:18px;z-index:50;
 }
 .modal{
@@ -547,7 +550,7 @@ input.rem{-moz-appearance:textfield;appearance:textfield}
 
 /* ---------- 独立 Toast（不触发整页重绘） ---------- */
 #toast-host{
-  position:absolute;left:50%;bottom:82px;transform:translateX(-50%);
+  position:fixed;left:50%;bottom:82px;transform:translateX(-50%);
   z-index:99;pointer-events:none;max-width:86%;
 }
 .toast-pill{
@@ -570,7 +573,7 @@ input.rem{-moz-appearance:textfield;appearance:textfield}
 }
 
 /* ---------- 彩蛋动效 ---------- */
-#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
 .shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
 @keyframes shake{
   10%,90%{transform:translateX(-2px)} 20%,80%{transform:translateX(4px)}
@@ -1011,7 +1014,9 @@ function allRooms(){
 
 /* ---------- 应用状态 ---------- */
 var S = {
-  view:'mine',        // mine | lobby | groups | room | entry | stats | review
+  view:'lobby',       // mine | lobby | groups | room | entry | stats | review
+  minePage:'home',    // home | settings（我的页里的二级设置）
+  bootTable:true,
   who:(function(){ try{ return canonicalName(LS.getItem('gdy_who') || ''); }catch(e){ return ''; } })(),
   whoId:(function(){ try{ return LS.getItem('gdy_who_id') || ''; }catch(e){ return ''; } })(),
   histState:'loading',
@@ -1660,7 +1665,9 @@ async function reviewAI(){
   var cfg = loadAI();
   if(!cfg.on || (!cfg.proxy && !cfg.key)){
     toast('请先在「我的」里打开 AI，并填好 Key');
+    S.bootTable = false;
     S.view = 'mine';
+    S.minePage = 'settings';
     openModal('setting', {key: !cfg.on ? 'aiOn' : (!cfg.key ? 'aiKey' : 'aiProxy')});
     return;
   }
@@ -1717,7 +1724,10 @@ function render(){
   var r = S.room;
   /* 1. 顶栏 */
   var tb = '';
-  if(S.view === 'mine' || S.view === 'groups'){
+  if(S.view === 'mine' && S.minePage === 'settings'){
+    tb = '<div class="back" onclick="backMine()">← 我的</div>'
+       + '<div class="logo">设置</div><div class="rc"></div>';
+  } else if(S.view === 'mine' || S.view === 'groups'){
     var meBar = currentWho();
     tb = '<div class="logo"><span class="suit-dot">♠</span> 我的</div>'
        + '<div class="rc">'+(meBar ? esc(meBar.name) : '选默认角色')+'</div>';
@@ -1746,7 +1756,8 @@ function render(){
 
   /* 2. 主体 */
   var h = '';
-  if(S.view === 'mine' || S.view === 'groups') h = vMine();
+  if(S.view === 'mine' && S.minePage === 'settings') h = vMySettings();
+  else if(S.view === 'mine' || S.view === 'groups') h = vMine();
   else if(S.view === 'lobby') h = vLobby();
   else if(S.view === 'room')  h = r ? vRoom() : vLobby();
   else if(S.view === 'entry') h = r ? vEntry() : vLobby();
@@ -1777,7 +1788,6 @@ function render(){
   if(S.modal === 'settle')     ovh = mSettle();
   if(S.modal === 'settings')   ovh = mSettings();
   if(S.modal === 'setting')    ovh = mSetting();
-  if(S.modal === 'raw')        ovh = mRaw();
   if(S.modal === 'history')    ovh = mHistory();
   if(S.modal === 'backup')     ovh = mBackup();
   if(S.modal === 'exportview') ovh = mExportView();
@@ -1795,14 +1805,28 @@ function render(){
 }
 
 function go(v){
+  S.bootTable = false;
   S.prevView = S.view;
   S.view = v;
+  if(v === 'mine') S.minePage = 'home';
   if(v === 'entry') resetDraft();
   if(v === 'review' && S.room && S.room.aiCache && S.room.aiCache.rounds === S.room.rounds.length){
     S.aiResult = S.room.aiCache.result;
   }
   render();
-  var m = document.getElementById('main'); if(m) m.scrollTop = 0;
+  scrollPageTop();
+}
+function scrollPageTop(){
+  window.scrollTo(0, 0);
+  var m = document.getElementById('main');
+  if(m) m.scrollTop = 0;
+}
+function roomRecency(rm){
+  var lastAt = 0;
+  (rm.rounds||[]).forEach(function(rd){ if((rd.at||0) > lastAt) lastAt = rd.at; });
+  if(lastAt) return lastAt;
+  var parsed = rm.day ? Date.parse(rm.day) : 0;
+  return parsed || rm.updatedAt || rm.createdAt || 0;
 }
 function ensureRecentRoom(){
   if(S.room) return S.room;
@@ -1810,18 +1834,20 @@ function ensureRecentRoom(){
   var r = last ? loadRoom(last) : null;
   if(!r){
     var map = allRooms(), list = Object.keys(map).map(function(k){ return map[k]; })
-      .sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
+      .sort(function(a,b){ return roomRecency(b) - roomRecency(a); });
     r = list[0] || null;
   }
   if(r){
     S.room = r;
     var act = activePlayers(r);
     S.editId = (act[0] && act[0].id) || (r.players[0] && r.players[0].id) || null;
+    LS.setItem('gdy_last', r.code);
     openChannel(r.code);
   }
   return S.room;
 }
 function navTab(tab){
+  S.bootTable = false;
   S.modal = null;
   if(tab === 'mine' || tab === 'groups'){ go('mine'); return; }
   if(tab === 'table'){ go(S.room ? 'room' : 'lobby'); return; }
@@ -1839,16 +1865,7 @@ function maskClose(e){ if(e.target.classList.contains('mask')) closeModal(); }
 function vLobby(){
   var roomsMap = allRooms();
   var roomList = Object.keys(roomsMap).map(function(k){ return roomsMap[k]; })
-    .sort(function(a,b){
-      function rec(rm){
-        var lastAt = 0;
-        (rm.rounds||[]).forEach(function(rd){ if((rd.at||0) > lastAt) lastAt = rd.at; });
-        if(lastAt) return lastAt;
-        var parsed = rm.day ? Date.parse(rm.day) : 0;
-        return parsed || rm.updatedAt || rm.createdAt || 0;
-      }
-      return rec(b) - rec(a);
-    });
+    .sort(function(a,b){ return roomRecency(b) - roomRecency(a); });
 
   var groups = S.roster.groups;
   var curGrp = groups.filter(function(g){ return g.id === S.selGroupId; })[0] || groups[0];
@@ -2511,8 +2528,8 @@ function vStats(){
   var scope = S.statsScope || 'today';
 
   var segBar = '<div class="segbar">'
-    + '<div class="seg'+(scope==='today'?' on':'')+'" onclick="setStatsScope(\'today\')">📅 本场战绩（'+st.rounds+'局）</div>'
-    + '<div class="seg'+(scope==='all'?' on':'')+'" onclick="setStatsScope(\'all\')">🏆 同阵容历史总计（'+allData.totalSessions+'场·'+allData.totalRounds+'局）</div>'
+    + '<div class="seg'+(scope==='today'?' on':'')+'" onclick="setStatsScope(\'today\')">本场战绩</div>'
+    + '<div class="seg'+(scope==='all'?' on':'')+'" onclick="setStatsScope(\'all\')">同阵容历史总计</div>'
     + '</div>';
 
   if(scope === 'all'){
@@ -2588,7 +2605,7 @@ function vStats(){
   + '<div class="card">'+detailTable()+'</div>'
   + '<div class="row2">'
   +   '<button class="btn" onclick="go(\'review\')">💬 看 AI 锐评</button>'
-  +   '<button class="btn felt-ghost" onclick="openModal(\'raw\')">📋 文本账单</button>'
+  +   '<button class="btn felt-ghost" onclick="exportCurrentSessionJSON()">导出 JSON</button>'
   + '</div>';
 }
 
@@ -2652,7 +2669,10 @@ function vStatsAllTime(allData){
           + '<div class="p-inline">'+avatarHtml(o.avatar,'xs')+'<span><b>'+esc(o.name)+'</b> <span style="color:var(--t3)">胜'+o.wins+' · 光头'+o.gt+' · 炸'+o.bombs+'</span></span></div>'
           + '<b class="'+cls(o.net)+'">'+fmt(o.net)+'</b></div>';
       }).join('');
-      tr += '<tr><td colspan="3" style="padding:0"><div class="rd-detail">'+lines+'</div></td></tr>';
+      tr += '<tr><td colspan="3" style="padding:0"><div class="rd-detail">'+lines
+        + '<div style="margin-top:8px;display:flex;justify-content:flex-end">'
+        + '<button class="btn ghost xs" onclick="event.stopPropagation();exportOneSessionJSON(\''+esc(s.id)+'\')">导出本场 JSON</button>'
+        + '</div></div></td></tr>';
     }
     return tr;
   }).join('');
@@ -2684,7 +2704,8 @@ function vStatsAllTime(allData){
   + '<div class="sec">🗂 历次交手场次（点开看当场明细）</div>'
   + '<div class="card"><table><thead><tr><th>日期 / 场次</th><th>当场大赢家</th><th class="num" style="width:74px">流水</th></tr></thead><tbody>'+sessRows+'</tbody></table></div>'
   + '<div class="row2">'
-  +   '<button class="btn" onclick="copyAllTimeRaw()">📋 复制历史总战绩发群</button>'
+  +   '<button class="btn" onclick="exportSquadHistoryJSON()">导出 JSON</button>'
+  +   '<button class="btn felt-ghost" onclick="copyAllTimeRaw()">复制发群</button>'
   + '</div>';
 }
 
@@ -2788,7 +2809,7 @@ function vReview(){
      + '</div>'
      + '<div class="row2">'
      +   '<button class="btn felt-ghost" onclick="reviewAI()">✨ '+(S.aiView==='ai'?'重新 AI 生成':'召唤大模型 AI')+'</button>'
-     +   (S.aiView==='ai' ? '<button class="btn felt-ghost" onclick="S.aiView=\'local\';render()">↩ 本地毒舌</button>' : '<button class="btn felt-ghost" onclick="openModal(\'raw\')">📊 文本账单</button>')
+     +   (S.aiView==='ai' ? '<button class="btn felt-ghost" onclick="S.aiView=\'local\';render()">↩ 本地毒舌</button>' : '<button class="btn felt-ghost" onclick="exportCurrentSessionJSON()">导出 JSON</button>')
      + '</div>';
   return h;
 }
@@ -3302,35 +3323,133 @@ function mHistory(){
   + '<div class="mf"><button class="btn ghost sm" onclick="closeModal()">返回我的</button></div></div>';
 }
 
-function mRaw(){
-  var r = S.room, st = stats();
-  var rows = st.list.map(function(o){
-    return '<tr><td><div class="p-inline">'+avatarHtml(o.avatar,'xs')+'<b>'+esc(o.name)+'</b></div></td>'
-      + '<td class="num '+cls(o.net)+'">'+fmt(o.net)+'</td>'
-      + '<td class="num" style="color:var(--t2)">'+o.wins+'/'+o.plays+'</td>'
-      + '<td class="num" style="color:var(--t2)">'+o.gt+'</td>'
-      + '<td class="num" style="color:var(--t2)">'+o.bombs+'</td></tr>';
-  }).join('');
-  return '<div class="modal" onclick="event.stopPropagation()">'
-  + '<div class="mh">📋 文本账单<span class="x" onclick="closeModal()">×</span></div>'
-  + '<div class="mb" style="padding:0 12px">'
-  +   '<table><thead><tr><th>玩家</th><th class="num">净赢</th><th class="num">胜/局</th>'
-  +   '<th class="num">光头</th><th class="num">炸</th></tr></thead><tbody>'+rows+'</tbody></table>'
-  +   '<div class="hint">共 '+st.rounds+' 局，总流水 '+fmtMoney(st.pot, r)+'，底分 '+r.base+'。</div>'
-  + '</div>'
-  + '<div class="mf"><button class="btn" onclick="copyRaw()">📋 复制完整账单</button></div></div>';
+function rankExport(o){
+  return {
+    name: o.name, net: o.net, wins: o.wins, plays: o.plays,
+    guangtou: o.gt, bombs: o.bombs,
+    biggest: o.biggest, worst: o.worst, maxWinStreak: o.maxWinStreak
+  };
 }
-function copyRaw(){
-  var st = stats(), r = S.room, txs = calcSettlements(st.list);
-  var t = '【♠️ 干瞪眼战绩 ' + mdot() + '】桌号 ' + r.code + ' · 共 ' + st.rounds + ' 局 · 流水 ' + fmtMoney(st.pot, r) + '\n';
-  st.list.forEach(function(o, i){
-    t += (i+1) + '. ' + o.name + ' ' + fmt(o.net) + '（胜' + o.wins + ' 光头' + o.gt + ' 炸弹' + o.bombs + '）\n';
+function settlementExport(list){
+  return calcSettlements(list).map(function(t){
+    return {from: t.from.name, to: t.to.name, amount: t.amt};
   });
-  if(txs.length){
-    t += '\n💸 建议平账：\n';
-    txs.forEach(function(x){ t += '· ' + x.from.name + ' → ' + x.to.name + '：' + fmtMoney(x.amt, r) + '\n'; });
+}
+function handExport(rd, players){
+  var byId = {};
+  players.forEach(function(p){ byId[p.id] = p; });
+  var winner = byId[rd.winnerId];
+  var bomb = bombOf(rd.bomb);
+  return {
+    idx: rd.idx,
+    at: rd.at || null,
+    time: rd.at ? hhmm(rd.at) : '',
+    winner: winner ? winner.name : '',
+    bomb: rd.bomb || 'normal',
+    bombLabel: bomb.label,
+    bombCount: rd.bombCount || 0,
+    bombMult: rd.bombMult,
+    pot: rd.pot,
+    base: rd.base,
+    players: players.map(function(p){
+      var e = (rd.entries && rd.entries[p.id]) || null;
+      var v = rd.results ? rd.results[p.id] : undefined;
+      if(v === undefined && !e) return null;
+      return {
+        name: p.name,
+        remaining: e ? e.remaining : null,
+        guangtou: !!(e && e.guangtou),
+        delta: v === undefined ? null : v
+      };
+    }).filter(function(x){ return x; })
+  };
+}
+function sessionExport(meta, players, rounds, st){
+  return {
+    code: meta.code || '',
+    name: meta.name || '',
+    day: meta.day || '',
+    label: meta.label || '',
+    base: meta.base,
+    unit: meta.unit || '分',
+    rounds: st.rounds,
+    pot: st.pot,
+    ranking: st.list.map(rankExport),
+    settlements: settlementExport(st.list),
+    hands: (rounds || []).map(function(rd){ return handExport(rd, players); })
+  };
+}
+function downloadJSON(obj, filename){
+  var json = JSON.stringify(obj, null, 2);
+  var wechat = /MicroMessenger/i.test(navigator.userAgent || '');
+  if(!wechat){
+    try{
+      var blob = new Blob([json], {type:'application/json'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode) a.remove(); }, 1200);
+      toast('已导出 ' + filename);
+      return;
+    }catch(e){}
   }
-  copyWithFallback(t, '账单已复制，可直接粘贴发群');
+  openModal('copytext', {title:'导出 JSON', text:json});
+  toast('请长按文本全选复制，或转发这段 JSON');
+}
+function exportCurrentSessionJSON(){
+  var r = S.room;
+  if(!r || !r.rounds || !r.rounds.length){ toast('本场还没有结算过的牌局'); return; }
+  var st = stats();
+  var data = {
+    app:'gdy-score', kind:'session', exportedAt:new Date().toISOString(),
+    session: sessionExport({
+      code:r.code, name:r.name, day:r.day, label:r.name || ('桌号 #' + r.code),
+      base:r.base, unit:r.unit
+    }, r.players, r.rounds, st)
+  };
+  downloadJSON(data, '干瞪眼本场战绩_' + (r.day || '') + '_' + r.code + '.json');
+}
+function exportOneSessionJSON(sid){
+  var all = squadAllTimeStats();
+  var s = all && all.sessions.filter(function(x){ return x.id === sid; })[0];
+  if(!s){ toast('没有找到这一场'); return; }
+  var r = S.room;
+  var room = loadRoom(s.code) || r;
+  var data = {
+    app:'gdy-score', kind:'session', exportedAt:new Date().toISOString(),
+    session: sessionExport({
+      code:s.code, name:(room && room.name) || '', day:s.day, label:s.label,
+      base:(room && room.base) || r.base, unit:(room && room.unit) || r.unit
+    }, r.players, s.rounds, s.st)
+  };
+  downloadJSON(data, '干瞪眼本场战绩_' + (s.day || '') + '_' + s.code + '.json');
+}
+function exportSquadHistoryJSON(){
+  var all = squadAllTimeStats(), r = S.room;
+  if(!all || !all.totalRounds){ toast('这批牌友还没有历史战绩'); return; }
+  var data = {
+    app:'gdy-score', kind:'history', exportedAt:new Date().toISOString(),
+    squad: r.players.map(function(p){ return p.name; }),
+    summary: {
+      sessions: all.totalSessions,
+      rounds: all.totalRounds,
+      pot: all.st.pot,
+      maxPot: all.maxPot,
+      unit: r.unit || '分',
+      ranking: all.st.list.map(rankExport),
+      settlements: settlementExport(all.st.list)
+    },
+    sessions: all.sessions.map(function(s){
+      var room = loadRoom(s.code) || r;
+      return sessionExport({
+        code:s.code, name:(room && room.name) || '', day:s.day, label:s.label,
+        base:(room && room.base) || r.base, unit:(room && room.unit) || r.unit
+      }, r.players, s.rounds, s.st);
+    })
+  };
+  var names = data.squad.join('');
+  downloadJSON(data, '干瞪眼同阵容历史总计_' + names + '.json');
 }
 function copyWithFallback(text, okMsg){
   if(navigator.clipboard && navigator.clipboard.writeText){
@@ -3352,6 +3471,7 @@ function selectCopy(id){
   try{ document.execCommand('copy'); toast('已复制到剪贴板'); }catch(e){ toast('请长按文本框手动全选复制'); }
 }
 function leaveRoom(){
+  S.bootTable = false;
   S.room = null; S.modal = null; S.view = 'lobby';
   if(chan){ try{ chan.close(); }catch(e){} chan = null; }
   render();
@@ -3691,7 +3811,21 @@ function vMine(){
       + '</div>';
     detail = '<div class="sec">'+esc(me.name)+' 的各场明细</div>' + table + mix;
   }
-  return head + detail + vGroups(me) + vMySettings();
+  return head + detail + vGroups(me)
+    + '<div class="sec">设置</div>'
+    + '<div class="card">' + settingLine('设置', '牌桌、音效、备份、AI', 'openMineSettings()') + '</div>';
+}
+function openMineSettings(){
+  S.bootTable = false;
+  S.view = 'mine';
+  S.minePage = 'settings';
+  render();
+  scrollPageTop();
+}
+function backMine(){
+  S.minePage = 'home';
+  render();
+  scrollPageTop();
 }
 function settingLine(label, value, action){
   return '<div class="mline" style="cursor:pointer;padding:12px 14px" onclick="'+action+'">'
@@ -3720,8 +3854,7 @@ function vMySettings(){
     + settingLine('API Key', ai.key ? '已填写' : '未填写', "openSetting('aiKey')")
     + settingLine('模型名', ai.model || '未填写', "openSetting('aiModel')")
     + settingLine('本地代理', ai.proxy ? '开' : '关', "openSetting('aiProxy')");
-  return '<div class="sec">设置</div>'
-    + '<div class="card"><div class="hint" style="margin:0;padding:10px 14px 0">牌桌</div>' + roomRows + '</div>'
+  return '<div class="card"><div class="hint" style="margin:0;padding:10px 14px 0">牌桌</div>' + roomRows + '</div>'
     + '<div class="card" style="margin-top:10px"><div class="hint" style="margin:0;padding:10px 14px 0">这台手机</div>' + sysRows + '</div>'
     + '<div class="card" style="margin-top:10px"><div class="hint" style="margin:0;padding:10px 14px 0">AI 锐评</div>' + aiRows + '</div>';
 }
@@ -3824,6 +3957,10 @@ function loadPublishedHistory(){
     .then(function(data){
       doImport(data, {quiet:true});
       S.histState = 'ready';
+      if(S.bootTable){
+        ensureRecentRoom();
+        S.view = S.room ? 'room' : 'lobby';
+      }
       render();
     })
     .catch(function(){
@@ -3834,6 +3971,8 @@ function loadPublishedHistory(){
 
 /* ---------- 启动 ---------- */
 deviceId();
+ensureRecentRoom();
+S.view = S.room ? 'room' : 'lobby';
 render();
 loadPublishedHistory();
 </script>
