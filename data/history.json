@@ -1,0 +1,6397 @@
+{
+  "app": "gdy-score",
+  "version": 2,
+  "exportedAt": "2026-12-06T04:33:00.000Z",
+  "merge": {
+    "note": "同一人已合并：丁大爷→定定，丽子→小丽。8月24日备份已包含在12月5日汇总中，未重复入库。",
+    "aliases": {
+      "丁大爷": "定定",
+      "丽子": "小丽"
+    },
+    "unmappedNames": [
+      "小刘",
+      "小谷"
+    ],
+    "sources": [
+      "data/sources/干瞪眼记账_备份_20261205汇总.json",
+      "data/sources/20261204牌局.json",
+      "data/sources/干瞪眼记账_备份_20260824.json"
+    ]
+  },
+  "roster": {
+    "groups": [
+      {
+        "id": "grp_default",
+        "name": "常玩牌友",
+        "members": [
+          {
+            "id": "mem_dingding",
+            "name": "定定",
+            "avatar": "lion"
+          },
+          {
+            "id": "mem_jiazi",
+            "name": "夹子",
+            "avatar": "panda"
+          },
+          {
+            "id": "mem_xiaoli",
+            "name": "小丽",
+            "avatar": "hedgehog"
+          },
+          {
+            "id": "mem_xiaowu",
+            "name": "小吴",
+            "avatar": "penguin"
+          }
+        ]
+      }
+    ]
+  },
+  "rooms": {
+    "398648": {
+      "code": "398648",
+      "base": 1,
+      "day": "2026-08-20",
+      "createdAt": 1787236840398,
+      "players": [
+        {
+          "id": "6mr5u61v",
+          "name": "小刘",
+          "device": "dev_9jljftj6",
+          "seen": 1787236986164
+        },
+        {
+          "id": "zu5icv0s",
+          "name": "小吴",
+          "device": null,
+          "seen": 1787236859916,
+          "profileId": "mem_xiaowu",
+          "avatar": "penguin"
+        },
+        {
+          "id": "qgqibshp",
+          "name": "小谷",
+          "device": null,
+          "seen": 1787236870785
+        },
+        {
+          "id": "eis0sf41",
+          "name": "小丽",
+          "device": null,
+          "seen": 1787236883642,
+          "profileId": "mem_xiaoli",
+          "avatar": "hedgehog"
+        }
+      ],
+      "rounds": [
+        {
+          "idx": 1,
+          "at": 1787236942574,
+          "winnerId": "qgqibshp",
+          "bomb": "joker",
+          "bombMult": 2,
+          "pot": 40,
+          "base": 1,
+          "entries": {
+            "6mr5u61v": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787236922396
+            },
+            "zu5icv0s": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787236926484
+            },
+            "qgqibshp": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "joker",
+              "at": 1787236937031
+            },
+            "eis0sf41": {
+              "remaining": 5,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787236942573
+            }
+          },
+          "results": {
+            "6mr5u61v": -12,
+            "zu5icv0s": -8,
+            "eis0sf41": -20,
+            "qgqibshp": 40
+          }
+        }
+      ],
+      "history": [],
+      "current": {
+        "idx": 2,
+        "entries": {}
+      },
+      "updatedAt": 1787236986164,
+      "name": "2026-08-20 牌局",
+      "unit": "分",
+      "bombMode": "max",
+      "maxMult": 0
+    },
+    "483399": {
+      "code": "483399",
+      "base": 1,
+      "day": "2026-10-31",
+      "createdAt": 1793429083660,
+      "players": [
+        {
+          "id": "wdvce8mf",
+          "name": "定定",
+          "device": "dev_9jljftj6",
+          "seen": 1793500753558,
+          "profileId": "mem_dingding",
+          "avatar": "lion"
+        },
+        {
+          "id": "oo7zkfer",
+          "name": "小吴",
+          "device": null,
+          "seen": 1793429105610,
+          "profileId": "mem_xiaowu",
+          "avatar": "penguin"
+        },
+        {
+          "id": "74tticmw",
+          "name": "夹子",
+          "device": null,
+          "seen": 1793429111488,
+          "profileId": "mem_jiazi",
+          "avatar": "panda"
+        },
+        {
+          "id": "qi1ye7gc",
+          "name": "小丽",
+          "device": null,
+          "seen": 1793429137399,
+          "profileId": "mem_xiaoli",
+          "avatar": "hedgehog"
+        }
+      ],
+      "rounds": [
+        {
+          "rid": "rm4mjnvg",
+          "idx": 1,
+          "at": 1793429564402,
+          "winnerId": "74tticmw",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 38,
+          "base": 1,
+          "entries": {
+            "qi1ye7gc": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793429551481
+            },
+            "wdvce8mf": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793429555549
+            },
+            "oo7zkfer": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793429556801
+            },
+            "74tticmw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1793429564400
+            }
+          },
+          "results": {
+            "wdvce8mf": -12,
+            "oo7zkfer": -14,
+            "qi1ye7gc": -12,
+            "74tticmw": 38
+          }
+        },
+        {
+          "rid": "3juevhyb",
+          "idx": 2,
+          "at": 1793430011212,
+          "winnerId": "oo7zkfer",
+          "bomb": "b4",
+          "bombMult": 3,
+          "pot": 78,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793429994485
+            },
+            "74tticmw": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793429999457
+            },
+            "qi1ye7gc": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793430006390
+            },
+            "oo7zkfer": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "at": 1793430011212
+            }
+          },
+          "results": {
+            "wdvce8mf": -27,
+            "74tticmw": -24,
+            "qi1ye7gc": -27,
+            "oo7zkfer": 78
+          }
+        },
+        {
+          "rid": "uk53hazk",
+          "idx": 3,
+          "at": 1793430170230,
+          "winnerId": "wdvce8mf",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 34,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1793430163304
+            },
+            "oo7zkfer": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793430165793
+            },
+            "74tticmw": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793430167783
+            },
+            "qi1ye7gc": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793430170229
+            }
+          },
+          "results": {
+            "oo7zkfer": -10,
+            "74tticmw": -16,
+            "qi1ye7gc": -8,
+            "wdvce8mf": 34
+          }
+        },
+        {
+          "rid": "5awi7vgc",
+          "idx": 4,
+          "at": 1793430315579,
+          "winnerId": "qi1ye7gc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 17,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793430303467
+            },
+            "oo7zkfer": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793430308188
+            },
+            "74tticmw": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793430313818
+            },
+            "qi1ye7gc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793430315578
+            }
+          },
+          "results": {
+            "wdvce8mf": -4,
+            "oo7zkfer": -6,
+            "74tticmw": -7,
+            "qi1ye7gc": 17
+          }
+        },
+        {
+          "rid": "f4e78rp5",
+          "idx": 5,
+          "at": 1793430524400,
+          "winnerId": "qi1ye7gc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 19,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793430517315
+            },
+            "oo7zkfer": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793430519851
+            },
+            "74tticmw": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793430522960
+            },
+            "qi1ye7gc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793430524399
+            }
+          },
+          "results": {
+            "wdvce8mf": -4,
+            "oo7zkfer": -9,
+            "74tticmw": -6,
+            "qi1ye7gc": 19
+          }
+        },
+        {
+          "rid": "5xncotq2",
+          "idx": 6,
+          "at": 1793430623455,
+          "winnerId": "qi1ye7gc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 30,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 5,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1793430615378
+            },
+            "oo7zkfer": {
+              "remaining": 5,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1793430618277
+            },
+            "74tticmw": {
+              "remaining": 5,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1793430622122
+            },
+            "qi1ye7gc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793430623454
+            }
+          },
+          "results": {
+            "wdvce8mf": -10,
+            "oo7zkfer": -10,
+            "74tticmw": -10,
+            "qi1ye7gc": 30
+          }
+        },
+        {
+          "rid": "xhx3khqb",
+          "idx": 7,
+          "at": 1793431008220,
+          "winnerId": "oo7zkfer",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 8,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793430992299
+            },
+            "74tticmw": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431001655
+            },
+            "qi1ye7gc": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431007275
+            },
+            "oo7zkfer": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793431008219
+            }
+          },
+          "results": {
+            "wdvce8mf": -6,
+            "74tticmw": -1,
+            "qi1ye7gc": -1,
+            "oo7zkfer": 8
+          }
+        },
+        {
+          "rid": "mnwz206o",
+          "idx": 8,
+          "at": 1793431375727,
+          "winnerId": "74tticmw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 13,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431364479
+            },
+            "oo7zkfer": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431369374
+            },
+            "74tticmw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793431372005
+            },
+            "qi1ye7gc": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431375726
+            }
+          },
+          "results": {
+            "wdvce8mf": -1,
+            "oo7zkfer": -5,
+            "qi1ye7gc": -7,
+            "74tticmw": 13
+          }
+        },
+        {
+          "rid": "4wo40m4a",
+          "idx": 9,
+          "at": 1793431471624,
+          "winnerId": "oo7zkfer",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 15,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431466351
+            },
+            "oo7zkfer": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793431468509
+            },
+            "74tticmw": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431470052
+            },
+            "qi1ye7gc": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431471623
+            }
+          },
+          "results": {
+            "wdvce8mf": -5,
+            "74tticmw": -5,
+            "qi1ye7gc": -5,
+            "oo7zkfer": 15
+          }
+        },
+        {
+          "rid": "122x1fzy",
+          "idx": 10,
+          "at": 1793431565988,
+          "winnerId": "wdvce8mf",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 17,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793431558458
+            },
+            "oo7zkfer": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431560237
+            },
+            "74tticmw": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431564470
+            },
+            "qi1ye7gc": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431565986
+            }
+          },
+          "results": {
+            "oo7zkfer": -5,
+            "74tticmw": -6,
+            "qi1ye7gc": -6,
+            "wdvce8mf": 17
+          }
+        },
+        {
+          "rid": "jv29ynpc",
+          "idx": 11,
+          "at": 1793431810182,
+          "winnerId": "wdvce8mf",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 50,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1793431805021
+            },
+            "oo7zkfer": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431807789
+            },
+            "74tticmw": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431809064
+            },
+            "qi1ye7gc": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431810181
+            }
+          },
+          "results": {
+            "oo7zkfer": -14,
+            "74tticmw": -18,
+            "qi1ye7gc": -18,
+            "wdvce8mf": 50
+          }
+        },
+        {
+          "rid": "03oj0nxu",
+          "idx": 12,
+          "at": 1793431976636,
+          "winnerId": "74tticmw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 19,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431933219
+            },
+            "oo7zkfer": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431937523
+            },
+            "74tticmw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793431948841
+            },
+            "qi1ye7gc": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793431976635
+            }
+          },
+          "results": {
+            "wdvce8mf": -6,
+            "oo7zkfer": -6,
+            "qi1ye7gc": -7,
+            "74tticmw": 19
+          }
+        },
+        {
+          "rid": "1boiqws8",
+          "idx": 13,
+          "at": 1793432135814,
+          "winnerId": "qi1ye7gc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 24,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793432127936
+            },
+            "oo7zkfer": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793432131026
+            },
+            "74tticmw": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793432132849
+            },
+            "qi1ye7gc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793432135814
+            }
+          },
+          "results": {
+            "wdvce8mf": -5,
+            "oo7zkfer": -10,
+            "74tticmw": -9,
+            "qi1ye7gc": 24
+          }
+        },
+        {
+          "rid": "bx2q15ky",
+          "idx": 14,
+          "at": 1793432534782,
+          "winnerId": "oo7zkfer",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 27,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793432521129
+            },
+            "oo7zkfer": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793432524160
+            },
+            "74tticmw": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793432527392
+            },
+            "qi1ye7gc": {
+              "remaining": 17,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793432534781
+            }
+          },
+          "results": {
+            "wdvce8mf": -5,
+            "74tticmw": -5,
+            "qi1ye7gc": -17,
+            "oo7zkfer": 27
+          }
+        },
+        {
+          "rid": "iiohrifx",
+          "idx": 15,
+          "at": 1793432678824,
+          "winnerId": "qi1ye7gc",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 32,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793432671183
+            },
+            "oo7zkfer": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793432673644
+            },
+            "74tticmw": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793432675607
+            },
+            "qi1ye7gc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1793432678823
+            }
+          },
+          "results": {
+            "wdvce8mf": -10,
+            "oo7zkfer": -10,
+            "74tticmw": -12,
+            "qi1ye7gc": 32
+          }
+        },
+        {
+          "rid": "7fai2qpd",
+          "idx": 16,
+          "at": 1793433174016,
+          "winnerId": "74tticmw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 6,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793433162102
+            },
+            "oo7zkfer": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793433165332
+            },
+            "qi1ye7gc": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793433171150
+            },
+            "74tticmw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793433174015
+            }
+          },
+          "results": {
+            "wdvce8mf": -3,
+            "oo7zkfer": -1,
+            "qi1ye7gc": -2,
+            "74tticmw": 6
+          }
+        },
+        {
+          "rid": "arnye0mi",
+          "idx": 17,
+          "at": 1793433481194,
+          "winnerId": "74tticmw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 18,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793433465520
+            },
+            "oo7zkfer": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793433468928
+            },
+            "74tticmw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793433471392
+            },
+            "qi1ye7gc": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793433481193
+            }
+          },
+          "results": {
+            "wdvce8mf": -8,
+            "oo7zkfer": -6,
+            "qi1ye7gc": -4,
+            "74tticmw": 18
+          }
+        },
+        {
+          "rid": "zrjv9cug",
+          "idx": 18,
+          "at": 1793433930559,
+          "winnerId": "74tticmw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 17,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793433916073
+            },
+            "oo7zkfer": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793433919289
+            },
+            "74tticmw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793433926198
+            },
+            "qi1ye7gc": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793433930558
+            }
+          },
+          "results": {
+            "wdvce8mf": -9,
+            "oo7zkfer": -2,
+            "qi1ye7gc": -6,
+            "74tticmw": 17
+          }
+        },
+        {
+          "rid": "ovd5pd7v",
+          "idx": 19,
+          "at": 1793434043575,
+          "winnerId": "74tticmw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 20,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793434036367
+            },
+            "oo7zkfer": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793434037998
+            },
+            "74tticmw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793434039685
+            },
+            "qi1ye7gc": {
+              "remaining": 6,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1793434043575
+            }
+          },
+          "results": {
+            "wdvce8mf": -4,
+            "oo7zkfer": -4,
+            "qi1ye7gc": -12,
+            "74tticmw": 20
+          }
+        },
+        {
+          "rid": "xivb9g1u",
+          "idx": 20,
+          "at": 1793434389952,
+          "winnerId": "wdvce8mf",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 48,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1793434381827
+            },
+            "oo7zkfer": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793434384187
+            },
+            "74tticmw": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793434386801
+            },
+            "qi1ye7gc": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793434389951
+            }
+          },
+          "results": {
+            "oo7zkfer": -18,
+            "74tticmw": -16,
+            "qi1ye7gc": -14,
+            "wdvce8mf": 48
+          }
+        },
+        {
+          "rid": "1unzpztz",
+          "idx": 21,
+          "at": 1793434732087,
+          "winnerId": "74tticmw",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 24,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793434726118
+            },
+            "oo7zkfer": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793434727465
+            },
+            "74tticmw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1793434730502
+            },
+            "qi1ye7gc": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793434732086
+            }
+          },
+          "results": {
+            "wdvce8mf": -8,
+            "oo7zkfer": -8,
+            "qi1ye7gc": -8,
+            "74tticmw": 24
+          }
+        },
+        {
+          "rid": "cfs8kner",
+          "idx": 22,
+          "at": 1793435290364,
+          "winnerId": "wdvce8mf",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 6,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1793435282699
+            },
+            "oo7zkfer": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793435285964
+            },
+            "74tticmw": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793435288078
+            },
+            "qi1ye7gc": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793435290363
+            }
+          },
+          "results": {
+            "oo7zkfer": -2,
+            "74tticmw": -3,
+            "qi1ye7gc": -1,
+            "wdvce8mf": 6
+          }
+        },
+        {
+          "rid": "e9evu03h",
+          "idx": 23,
+          "at": 1793435529824,
+          "winnerId": "74tticmw",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 42,
+          "base": 1,
+          "entries": {
+            "wdvce8mf": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793435515512
+            },
+            "oo7zkfer": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793435520510
+            },
+            "74tticmw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1793435526424
+            },
+            "qi1ye7gc": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1793435529824
+            }
+          },
+          "results": {
+            "wdvce8mf": -16,
+            "oo7zkfer": -12,
+            "qi1ye7gc": -14,
+            "74tticmw": 42
+          }
+        }
+      ],
+      "history": [],
+      "current": {
+        "idx": 24,
+        "entries": {},
+        "winnerId": null
+      },
+      "updatedAt": 1793500753558,
+      "name": "2026-10-31 牌局",
+      "unit": "分",
+      "bombMode": "max",
+      "maxMult": 0
+    },
+    "555105": {
+      "code": "555105",
+      "base": 1,
+      "day": "2026-08-23",
+      "createdAt": 1787464665475,
+      "players": [
+        {
+          "id": "om3j8kyw",
+          "name": "小吴",
+          "device": "dev_9jljftj6",
+          "seen": 1787550458259,
+          "profileId": "mem_xiaowu",
+          "avatar": "penguin"
+        },
+        {
+          "id": "k30akex7",
+          "name": "夹子",
+          "device": null,
+          "seen": 1787464680982,
+          "profileId": "mem_jiazi",
+          "avatar": "panda"
+        },
+        {
+          "id": "zq5qe1xc",
+          "name": "小丽",
+          "device": null,
+          "seen": 1787464691032,
+          "profileId": "mem_xiaoli",
+          "avatar": "hedgehog"
+        },
+        {
+          "id": "856x8380",
+          "name": "定定",
+          "device": null,
+          "seen": 1787464703059,
+          "profileId": "mem_dingding",
+          "avatar": "lion"
+        }
+      ],
+      "rounds": [
+        {
+          "idx": 1,
+          "at": 1787465103170,
+          "winnerId": "om3j8kyw",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 34,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787465086900
+            },
+            "k30akex7": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787465091018
+            },
+            "zq5qe1xc": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787465096151
+            },
+            "856x8380": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787465103169
+            }
+          },
+          "results": {
+            "k30akex7": -12,
+            "zq5qe1xc": -10,
+            "856x8380": -12,
+            "om3j8kyw": 34
+          }
+        },
+        {
+          "idx": 2,
+          "at": 1787465248572,
+          "winnerId": "856x8380",
+          "bomb": "b4",
+          "bombMult": 3,
+          "pot": 48,
+          "base": 1,
+          "entries": {
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "at": 1787465233258
+            },
+            "om3j8kyw": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787465237802
+            },
+            "zq5qe1xc": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787465241691
+            },
+            "k30akex7": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787465248571
+            }
+          },
+          "results": {
+            "om3j8kyw": -15,
+            "k30akex7": -21,
+            "zq5qe1xc": -12,
+            "856x8380": 48
+          }
+        },
+        {
+          "idx": 3,
+          "at": 1787465529349,
+          "winnerId": "856x8380",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 48,
+          "base": 1,
+          "entries": {
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787465483533
+            },
+            "om3j8kyw": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787465509551
+            },
+            "k30akex7": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787465515975
+            },
+            "zq5qe1xc": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787465529348
+            }
+          },
+          "results": {
+            "om3j8kyw": -16,
+            "k30akex7": -16,
+            "zq5qe1xc": -16,
+            "856x8380": 48
+          }
+        },
+        {
+          "idx": 4,
+          "at": 1787465640665,
+          "winnerId": "zq5qe1xc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 22,
+          "base": 1,
+          "entries": {
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787465624151
+            },
+            "k30akex7": {
+              "remaining": 6,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787465631739
+            },
+            "om3j8kyw": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787465639062
+            },
+            "856x8380": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787465640664
+            }
+          },
+          "results": {
+            "om3j8kyw": -5,
+            "k30akex7": -12,
+            "856x8380": -5,
+            "zq5qe1xc": 22
+          }
+        },
+        {
+          "idx": 5,
+          "at": 1787466068146,
+          "winnerId": "zq5qe1xc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 8,
+          "base": 1,
+          "entries": {
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787466058107
+            },
+            "856x8380": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787466062060
+            },
+            "om3j8kyw": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787466064255
+            },
+            "k30akex7": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787466068146
+            }
+          },
+          "results": {
+            "om3j8kyw": -2,
+            "k30akex7": -1,
+            "856x8380": -5,
+            "zq5qe1xc": 8
+          }
+        },
+        {
+          "idx": 6,
+          "at": 1787466473755,
+          "winnerId": "856x8380",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 8,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787466463379
+            },
+            "k30akex7": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787466470152
+            },
+            "zq5qe1xc": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787466471687
+            },
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787466473755
+            }
+          },
+          "results": {
+            "om3j8kyw": -2,
+            "k30akex7": -1,
+            "zq5qe1xc": -5,
+            "856x8380": 8
+          }
+        },
+        {
+          "idx": 7,
+          "at": 1787466724548,
+          "winnerId": "zq5qe1xc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 22,
+          "base": 1,
+          "entries": {
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787466708977
+            },
+            "om3j8kyw": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787466712584
+            },
+            "k30akex7": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787466719181
+            },
+            "856x8380": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787466724548
+            }
+          },
+          "results": {
+            "om3j8kyw": -6,
+            "k30akex7": -9,
+            "856x8380": -7,
+            "zq5qe1xc": 22
+          }
+        },
+        {
+          "idx": 8,
+          "at": 1787467109004,
+          "winnerId": "856x8380",
+          "bomb": "b4",
+          "bombMult": 3,
+          "pot": 69,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787467020302
+            },
+            "k30akex7": {
+              "remaining": 11,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787467086848
+            },
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "at": 1787467095727
+            },
+            "zq5qe1xc": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787467109002
+            }
+          },
+          "results": {
+            "om3j8kyw": -24,
+            "k30akex7": -33,
+            "zq5qe1xc": -12,
+            "856x8380": 69
+          }
+        },
+        {
+          "idx": 9,
+          "at": 1787467587461,
+          "winnerId": "k30akex7",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 25,
+          "base": 1,
+          "entries": {
+            "k30akex7": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787467527569
+            },
+            "zq5qe1xc": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787467576756
+            },
+            "856x8380": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787467581370
+            },
+            "om3j8kyw": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787467587460
+            }
+          },
+          "results": {
+            "om3j8kyw": -9,
+            "zq5qe1xc": -10,
+            "856x8380": -6,
+            "k30akex7": 25
+          }
+        },
+        {
+          "idx": 10,
+          "at": 1787467992145,
+          "winnerId": "zq5qe1xc",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 42,
+          "base": 1,
+          "entries": {
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787467947296
+            },
+            "856x8380": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787467950589
+            },
+            "om3j8kyw": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787467953532
+            },
+            "k30akex7": {
+              "remaining": 11,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787467992144
+            }
+          },
+          "results": {
+            "om3j8kyw": -12,
+            "k30akex7": -22,
+            "856x8380": -8,
+            "zq5qe1xc": 42
+          }
+        },
+        {
+          "idx": 11,
+          "at": 1787468213870,
+          "winnerId": "856x8380",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 52,
+          "base": 1,
+          "entries": {
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787468183455
+            },
+            "om3j8kyw": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787468187077
+            },
+            "zq5qe1xc": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787468190159
+            },
+            "k30akex7": {
+              "remaining": 12,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787468213869
+            }
+          },
+          "results": {
+            "om3j8kyw": -14,
+            "k30akex7": -24,
+            "zq5qe1xc": -14,
+            "856x8380": 52
+          }
+        },
+        {
+          "idx": 12,
+          "at": 1787468664802,
+          "winnerId": "856x8380",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 13,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787468652633
+            },
+            "k30akex7": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787468656275
+            },
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787468659596
+            },
+            "zq5qe1xc": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787468664801
+            }
+          },
+          "results": {
+            "om3j8kyw": -2,
+            "k30akex7": -6,
+            "zq5qe1xc": -5,
+            "856x8380": 13
+          }
+        },
+        {
+          "idx": 13,
+          "at": 1787468917069,
+          "winnerId": "k30akex7",
+          "bomb": "b4",
+          "bombMult": 3,
+          "pot": 54,
+          "base": 1,
+          "entries": {
+            "k30akex7": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "at": 1787468889006
+            },
+            "om3j8kyw": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787468891781
+            },
+            "zq5qe1xc": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787468904018
+            },
+            "856x8380": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787468917067
+            }
+          },
+          "results": {
+            "om3j8kyw": -9,
+            "zq5qe1xc": -15,
+            "856x8380": -30,
+            "k30akex7": 54
+          }
+        },
+        {
+          "idx": 14,
+          "at": 1787469331054,
+          "winnerId": "om3j8kyw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 10,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787469322489
+            },
+            "k30akex7": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787469325205
+            },
+            "zq5qe1xc": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787469328708
+            },
+            "856x8380": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787469331053
+            }
+          },
+          "results": {
+            "k30akex7": -3,
+            "zq5qe1xc": -4,
+            "856x8380": -3,
+            "om3j8kyw": 10
+          }
+        },
+        {
+          "idx": 15,
+          "at": 1787469462954,
+          "winnerId": "856x8380",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 66,
+          "base": 1,
+          "entries": {
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787469449497
+            },
+            "om3j8kyw": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787469454792
+            },
+            "k30akex7": {
+              "remaining": 7,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787469460615
+            },
+            "zq5qe1xc": {
+              "remaining": 7,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787469462952
+            }
+          },
+          "results": {
+            "om3j8kyw": -10,
+            "k30akex7": -28,
+            "zq5qe1xc": -28,
+            "856x8380": 66
+          }
+        },
+        {
+          "idx": 16,
+          "at": 1787469862619,
+          "winnerId": "856x8380",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 6,
+          "base": 1,
+          "entries": {
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787469854963
+            },
+            "om3j8kyw": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787469859083
+            },
+            "k30akex7": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787469860701
+            },
+            "zq5qe1xc": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787469862618
+            }
+          },
+          "results": {
+            "om3j8kyw": -2,
+            "k30akex7": -2,
+            "zq5qe1xc": -2,
+            "856x8380": 6
+          }
+        },
+        {
+          "idx": 17,
+          "at": 1787470369741,
+          "winnerId": "om3j8kyw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 3,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787470365443
+            },
+            "k30akex7": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787470367217
+            },
+            "zq5qe1xc": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787470368497
+            },
+            "856x8380": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787470369739
+            }
+          },
+          "results": {
+            "k30akex7": -1,
+            "zq5qe1xc": -1,
+            "856x8380": -1,
+            "om3j8kyw": 3
+          }
+        },
+        {
+          "idx": 18,
+          "at": 1787470540919,
+          "winnerId": "om3j8kyw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 13,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787470532709
+            },
+            "k30akex7": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787470536621
+            },
+            "zq5qe1xc": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787470538433
+            },
+            "856x8380": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787470540918
+            }
+          },
+          "results": {
+            "k30akex7": -3,
+            "zq5qe1xc": -4,
+            "856x8380": -6,
+            "om3j8kyw": 13
+          }
+        },
+        {
+          "idx": 19,
+          "at": 1787470745956,
+          "winnerId": "k30akex7",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 15,
+          "base": 1,
+          "entries": {
+            "k30akex7": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787470739897
+            },
+            "om3j8kyw": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787470742345
+            },
+            "zq5qe1xc": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787470744047
+            },
+            "856x8380": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787470745955
+            }
+          },
+          "results": {
+            "om3j8kyw": -6,
+            "zq5qe1xc": -2,
+            "856x8380": -7,
+            "k30akex7": 15
+          }
+        },
+        {
+          "idx": 20,
+          "at": 1787470978348,
+          "winnerId": "om3j8kyw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 25,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787470912868
+            },
+            "856x8380": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787470924335
+            },
+            "k30akex7": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787470957302
+            },
+            "zq5qe1xc": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787470978347
+            }
+          },
+          "results": {
+            "k30akex7": -10,
+            "zq5qe1xc": -10,
+            "856x8380": -5,
+            "om3j8kyw": 25
+          }
+        },
+        {
+          "idx": 21,
+          "at": 1787471236070,
+          "winnerId": "856x8380",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 26,
+          "base": 1,
+          "entries": {
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787471183504
+            },
+            "om3j8kyw": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787471186358
+            },
+            "k30akex7": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787471211660
+            },
+            "zq5qe1xc": {
+              "remaining": 12,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787471236069
+            }
+          },
+          "results": {
+            "om3j8kyw": -4,
+            "k30akex7": -10,
+            "zq5qe1xc": -12,
+            "856x8380": 26
+          }
+        },
+        {
+          "idx": 22,
+          "at": 1787471367687,
+          "winnerId": "856x8380",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 20,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 5,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787471359894
+            },
+            "k30akex7": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787471361160
+            },
+            "zq5qe1xc": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787471364602
+            },
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787471367685
+            }
+          },
+          "results": {
+            "om3j8kyw": -10,
+            "k30akex7": -5,
+            "zq5qe1xc": -5,
+            "856x8380": 20
+          }
+        },
+        {
+          "idx": 23,
+          "at": 1787471826216,
+          "winnerId": "zq5qe1xc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 15,
+          "base": 1,
+          "entries": {
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787471818726
+            },
+            "om3j8kyw": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787471821973
+            },
+            "k30akex7": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787471824176
+            },
+            "856x8380": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787471826214
+            }
+          },
+          "results": {
+            "om3j8kyw": -4,
+            "k30akex7": -6,
+            "856x8380": -5,
+            "zq5qe1xc": 15
+          }
+        },
+        {
+          "idx": 24,
+          "at": 1787471974859,
+          "winnerId": "k30akex7",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 40,
+          "base": 1,
+          "entries": {
+            "k30akex7": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787471961074
+            },
+            "856x8380": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787471965411
+            },
+            "om3j8kyw": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787471972553
+            },
+            "zq5qe1xc": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787471974857
+            }
+          },
+          "results": {
+            "om3j8kyw": -18,
+            "zq5qe1xc": -12,
+            "856x8380": -10,
+            "k30akex7": 40
+          }
+        },
+        {
+          "idx": 25,
+          "at": 1787472219078,
+          "winnerId": "zq5qe1xc",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 46,
+          "base": 1,
+          "entries": {
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787472173509
+            },
+            "om3j8kyw": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787472188187
+            },
+            "856x8380": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787472193238
+            },
+            "k30akex7": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787472219077
+            }
+          },
+          "results": {
+            "om3j8kyw": -12,
+            "k30akex7": -20,
+            "856x8380": -14,
+            "zq5qe1xc": 46
+          }
+        },
+        {
+          "idx": 26,
+          "at": 1787472392069,
+          "winnerId": "om3j8kyw",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 36,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787472385120
+            },
+            "k30akex7": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787472388478
+            },
+            "zq5qe1xc": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787472390455
+            },
+            "856x8380": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787472392068
+            }
+          },
+          "results": {
+            "k30akex7": -10,
+            "zq5qe1xc": -14,
+            "856x8380": -12,
+            "om3j8kyw": 36
+          }
+        },
+        {
+          "idx": 27,
+          "at": 1787472664288,
+          "winnerId": "856x8380",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 17,
+          "base": 1,
+          "entries": {
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787472633316
+            },
+            "om3j8kyw": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787472638931
+            },
+            "k30akex7": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787472642535
+            },
+            "zq5qe1xc": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787472664286
+            }
+          },
+          "results": {
+            "om3j8kyw": -4,
+            "k30akex7": -3,
+            "zq5qe1xc": -10,
+            "856x8380": 17
+          }
+        },
+        {
+          "idx": 28,
+          "at": 1787472817743,
+          "winnerId": "zq5qe1xc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 12,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787472804478
+            },
+            "k30akex7": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787472812956
+            },
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787472814405
+            },
+            "856x8380": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787472817742
+            }
+          },
+          "results": {
+            "om3j8kyw": -3,
+            "k30akex7": -4,
+            "856x8380": -5,
+            "zq5qe1xc": 12
+          }
+        },
+        {
+          "idx": 29,
+          "at": 1787473237155,
+          "winnerId": "zq5qe1xc",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 28,
+          "base": 1,
+          "entries": {
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787473231181
+            },
+            "om3j8kyw": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787473233882
+            },
+            "k30akex7": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787473235184
+            },
+            "856x8380": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787473237152
+            }
+          },
+          "results": {
+            "om3j8kyw": -8,
+            "k30akex7": -12,
+            "856x8380": -8,
+            "zq5qe1xc": 28
+          }
+        },
+        {
+          "idx": 30,
+          "at": 1787473627143,
+          "winnerId": "om3j8kyw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 14,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787473617918
+            },
+            "k30akex7": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787473620496
+            },
+            "zq5qe1xc": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787473622392
+            },
+            "856x8380": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787473627141
+            }
+          },
+          "results": {
+            "k30akex7": -2,
+            "zq5qe1xc": -5,
+            "856x8380": -7,
+            "om3j8kyw": 14
+          }
+        },
+        {
+          "idx": 31,
+          "at": 1787473845145,
+          "winnerId": "om3j8kyw",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 34,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787473834224
+            },
+            "k30akex7": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787473837253
+            },
+            "zq5qe1xc": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787473842523
+            },
+            "856x8380": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787473845144
+            }
+          },
+          "results": {
+            "k30akex7": -8,
+            "zq5qe1xc": -12,
+            "856x8380": -14,
+            "om3j8kyw": 34
+          }
+        },
+        {
+          "idx": 32,
+          "at": 1787474156187,
+          "winnerId": "zq5qe1xc",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 48,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787474121432
+            },
+            "k30akex7": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787474140158
+            },
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787474144202
+            },
+            "856x8380": {
+              "remaining": 11,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787474156185
+            }
+          },
+          "results": {
+            "om3j8kyw": -6,
+            "k30akex7": -20,
+            "856x8380": -22,
+            "zq5qe1xc": 48
+          }
+        },
+        {
+          "idx": 33,
+          "at": 1787474269746,
+          "winnerId": "om3j8kyw",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 36,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787474261332
+            },
+            "k30akex7": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787474265499
+            },
+            "zq5qe1xc": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787474267560
+            },
+            "856x8380": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787474269744
+            }
+          },
+          "results": {
+            "k30akex7": -14,
+            "zq5qe1xc": -12,
+            "856x8380": -10,
+            "om3j8kyw": 36
+          }
+        },
+        {
+          "idx": 34,
+          "at": 1787475633197,
+          "winnerId": "om3j8kyw",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 46,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787475615177
+            },
+            "k30akex7": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787475624912
+            },
+            "zq5qe1xc": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787475631847
+            },
+            "856x8380": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787475633195
+            }
+          },
+          "results": {
+            "k30akex7": -16,
+            "zq5qe1xc": -18,
+            "856x8380": -12,
+            "om3j8kyw": 46
+          }
+        },
+        {
+          "idx": 35,
+          "at": 1787476029311,
+          "winnerId": "om3j8kyw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 14,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787476016160
+            },
+            "856x8380": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787476019376
+            },
+            "k30akex7": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787476026277
+            },
+            "zq5qe1xc": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787476029310
+            }
+          },
+          "results": {
+            "k30akex7": -9,
+            "zq5qe1xc": -1,
+            "856x8380": -4,
+            "om3j8kyw": 14
+          }
+        },
+        {
+          "idx": 36,
+          "at": 1787476162146,
+          "winnerId": "om3j8kyw",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 68,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787476149687
+            },
+            "k30akex7": {
+              "remaining": 7,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787476154770
+            },
+            "zq5qe1xc": {
+              "remaining": 7,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787476158685
+            },
+            "856x8380": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787476162144
+            }
+          },
+          "results": {
+            "k30akex7": -28,
+            "zq5qe1xc": -28,
+            "856x8380": -12,
+            "om3j8kyw": 68
+          }
+        },
+        {
+          "idx": 37,
+          "at": 1787476462275,
+          "winnerId": "zq5qe1xc",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 34,
+          "base": 1,
+          "entries": {
+            "856x8380": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787476435318
+            },
+            "k30akex7": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787476440475
+            },
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787476445844
+            },
+            "om3j8kyw": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787476462272
+            }
+          },
+          "results": {
+            "om3j8kyw": -14,
+            "k30akex7": -10,
+            "856x8380": -10,
+            "zq5qe1xc": 34
+          }
+        },
+        {
+          "idx": 38,
+          "at": 1787476510581,
+          "winnerId": "zq5qe1xc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 30,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 5,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787476502272
+            },
+            "k30akex7": {
+              "remaining": 5,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787476503784
+            },
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787476508852
+            },
+            "856x8380": {
+              "remaining": 5,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787476510579
+            }
+          },
+          "results": {
+            "om3j8kyw": -10,
+            "k30akex7": -10,
+            "856x8380": -10,
+            "zq5qe1xc": 30
+          }
+        },
+        {
+          "idx": 39,
+          "at": 1787476972112,
+          "winnerId": "zq5qe1xc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 13,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787476959805
+            },
+            "k30akex7": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787476963153
+            },
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787476970388
+            },
+            "856x8380": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787476972110
+            }
+          },
+          "results": {
+            "om3j8kyw": -7,
+            "k30akex7": -3,
+            "856x8380": -3,
+            "zq5qe1xc": 13
+          }
+        },
+        {
+          "idx": 40,
+          "at": 1787477124449,
+          "winnerId": "856x8380",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 29,
+          "base": 1,
+          "entries": {
+            "zq5qe1xc": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787477109800
+            },
+            "k30akex7": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787477112353
+            },
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787477115211
+            },
+            "om3j8kyw": {
+              "remaining": 10,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787477124447
+            }
+          },
+          "results": {
+            "om3j8kyw": -20,
+            "k30akex7": -4,
+            "zq5qe1xc": -5,
+            "856x8380": 29
+          }
+        },
+        {
+          "idx": 41,
+          "at": 1787477456126,
+          "winnerId": "zq5qe1xc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 13,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787477440232
+            },
+            "k30akex7": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787477449101
+            },
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787477452897
+            },
+            "856x8380": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787477456124
+            }
+          },
+          "results": {
+            "om3j8kyw": -4,
+            "k30akex7": -8,
+            "856x8380": -1,
+            "zq5qe1xc": 13
+          }
+        },
+        {
+          "idx": 42,
+          "at": 1787478046747,
+          "winnerId": "856x8380",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 9,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787478037093
+            },
+            "k30akex7": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787478041222
+            },
+            "zq5qe1xc": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787478044352
+            },
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787478046745
+            }
+          },
+          "results": {
+            "om3j8kyw": -3,
+            "k30akex7": -3,
+            "zq5qe1xc": -3,
+            "856x8380": 9
+          }
+        },
+        {
+          "idx": 43,
+          "at": 1787478251018,
+          "winnerId": "zq5qe1xc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 17,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787478243946
+            },
+            "k30akex7": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787478246483
+            },
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787478249053
+            },
+            "856x8380": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787478251015
+            }
+          },
+          "results": {
+            "om3j8kyw": -7,
+            "k30akex7": -7,
+            "856x8380": -3,
+            "zq5qe1xc": 17
+          }
+        },
+        {
+          "idx": 44,
+          "at": 1787478443859,
+          "winnerId": "k30akex7",
+          "bomb": "b4",
+          "bombMult": 3,
+          "pot": 57,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787478436964
+            },
+            "k30akex7": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "at": 1787478440318
+            },
+            "zq5qe1xc": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787478442410
+            },
+            "856x8380": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787478443858
+            }
+          },
+          "results": {
+            "om3j8kyw": -18,
+            "zq5qe1xc": -21,
+            "856x8380": -18,
+            "k30akex7": 57
+          }
+        },
+        {
+          "idx": 45,
+          "at": 1787478883939,
+          "winnerId": "om3j8kyw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 6,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787478876707
+            },
+            "k30akex7": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787478880764
+            },
+            "zq5qe1xc": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787478882625
+            },
+            "856x8380": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787478883937
+            }
+          },
+          "results": {
+            "k30akex7": -3,
+            "zq5qe1xc": -1,
+            "856x8380": -2,
+            "om3j8kyw": 6
+          }
+        },
+        {
+          "idx": 46,
+          "at": 1787479337366,
+          "winnerId": "om3j8kyw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 16,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787479331311
+            },
+            "k30akex7": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787479334668
+            },
+            "zq5qe1xc": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787479336169
+            },
+            "856x8380": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787479337364
+            }
+          },
+          "results": {
+            "k30akex7": -5,
+            "zq5qe1xc": -5,
+            "856x8380": -6,
+            "om3j8kyw": 16
+          }
+        },
+        {
+          "idx": 47,
+          "at": 1787479540668,
+          "winnerId": "856x8380",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 44,
+          "base": 1,
+          "entries": {
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787479528717
+            },
+            "om3j8kyw": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787479535443
+            },
+            "k30akex7": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787479537978
+            },
+            "zq5qe1xc": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787479540665
+            }
+          },
+          "results": {
+            "om3j8kyw": -18,
+            "k30akex7": -12,
+            "zq5qe1xc": -14,
+            "856x8380": 44
+          }
+        },
+        {
+          "idx": 48,
+          "at": 1787480183586,
+          "winnerId": "k30akex7",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 12,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787480171756
+            },
+            "k30akex7": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787480174500
+            },
+            "zq5qe1xc": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787480180982
+            },
+            "856x8380": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787480183583
+            }
+          },
+          "results": {
+            "om3j8kyw": -1,
+            "zq5qe1xc": -5,
+            "856x8380": -6,
+            "k30akex7": 12
+          }
+        },
+        {
+          "idx": 49,
+          "at": 1787480371450,
+          "winnerId": "k30akex7",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 42,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787480334526
+            },
+            "k30akex7": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787480337746
+            },
+            "856x8380": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787480341659
+            },
+            "zq5qe1xc": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787480371448
+            }
+          },
+          "results": {
+            "om3j8kyw": -12,
+            "zq5qe1xc": -20,
+            "856x8380": -10,
+            "k30akex7": 42
+          }
+        },
+        {
+          "idx": 50,
+          "at": 1787480558851,
+          "winnerId": "k30akex7",
+          "bomb": "b5",
+          "bombMult": 4,
+          "pot": 80,
+          "base": 1,
+          "entries": {
+            "k30akex7": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b5",
+              "at": 1787480531152
+            },
+            "om3j8kyw": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787480540400
+            },
+            "zq5qe1xc": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787480543447
+            },
+            "856x8380": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787480558849
+            }
+          },
+          "results": {
+            "om3j8kyw": -32,
+            "zq5qe1xc": -28,
+            "856x8380": -20,
+            "k30akex7": 80
+          }
+        },
+        {
+          "idx": 51,
+          "at": 1787480930858,
+          "winnerId": "zq5qe1xc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 7,
+          "base": 1,
+          "entries": {
+            "856x8380": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787480921832
+            },
+            "om3j8kyw": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787480925077
+            },
+            "k30akex7": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787480929125
+            },
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787480930857
+            }
+          },
+          "results": {
+            "om3j8kyw": -1,
+            "k30akex7": -2,
+            "856x8380": -4,
+            "zq5qe1xc": 7
+          }
+        },
+        {
+          "idx": 52,
+          "at": 1787481431354,
+          "winnerId": "k30akex7",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 10,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787481422295
+            },
+            "k30akex7": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787481424280
+            },
+            "zq5qe1xc": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787481429852
+            },
+            "856x8380": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787481431352
+            }
+          },
+          "results": {
+            "om3j8kyw": -3,
+            "zq5qe1xc": -4,
+            "856x8380": -3,
+            "k30akex7": 10
+          }
+        },
+        {
+          "idx": 53,
+          "at": 1787481550481,
+          "winnerId": "k30akex7",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 36,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 6,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787481542861
+            },
+            "k30akex7": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787481545120
+            },
+            "zq5qe1xc": {
+              "remaining": 6,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787481548068
+            },
+            "856x8380": {
+              "remaining": 6,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1787481550478
+            }
+          },
+          "results": {
+            "om3j8kyw": -12,
+            "zq5qe1xc": -12,
+            "856x8380": -12,
+            "k30akex7": 36
+          }
+        },
+        {
+          "idx": 54,
+          "at": 1787482014610,
+          "winnerId": "om3j8kyw",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 18,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787481940857
+            },
+            "k30akex7": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787481943010
+            },
+            "856x8380": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787481947875
+            },
+            "zq5qe1xc": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787482014608
+            }
+          },
+          "results": {
+            "k30akex7": -1,
+            "zq5qe1xc": -10,
+            "856x8380": -7,
+            "om3j8kyw": 18
+          }
+        },
+        {
+          "idx": 55,
+          "at": 1787482397543,
+          "winnerId": "om3j8kyw",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 28,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787482389331
+            },
+            "k30akex7": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787482393347
+            },
+            "zq5qe1xc": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787482395767
+            },
+            "856x8380": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787482397542
+            }
+          },
+          "results": {
+            "k30akex7": -8,
+            "zq5qe1xc": -14,
+            "856x8380": -6,
+            "om3j8kyw": 28
+          }
+        },
+        {
+          "idx": 56,
+          "at": 1787482610088,
+          "winnerId": "k30akex7",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 42,
+          "base": 1,
+          "entries": {
+            "k30akex7": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787482583013
+            },
+            "om3j8kyw": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787482586449
+            },
+            "856x8380": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787482593770
+            },
+            "zq5qe1xc": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787482610086
+            }
+          },
+          "results": {
+            "om3j8kyw": -14,
+            "zq5qe1xc": -20,
+            "856x8380": -8,
+            "k30akex7": 42
+          }
+        },
+        {
+          "idx": 57,
+          "at": 1787482763186,
+          "winnerId": "om3j8kyw",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 40,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787482755410
+            },
+            "k30akex7": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787482759392
+            },
+            "zq5qe1xc": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787482761263
+            },
+            "856x8380": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787482763184
+            }
+          },
+          "results": {
+            "k30akex7": -12,
+            "zq5qe1xc": -14,
+            "856x8380": -14,
+            "om3j8kyw": 40
+          }
+        },
+        {
+          "idx": 58,
+          "at": 1787483265951,
+          "winnerId": "zq5qe1xc",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 7,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787483258986
+            },
+            "k30akex7": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787483261792
+            },
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1787483264202
+            },
+            "856x8380": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787483265950
+            }
+          },
+          "results": {
+            "om3j8kyw": -1,
+            "k30akex7": -3,
+            "856x8380": -3,
+            "zq5qe1xc": 7
+          }
+        },
+        {
+          "idx": 59,
+          "at": 1787483384785,
+          "winnerId": "zq5qe1xc",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 30,
+          "base": 1,
+          "entries": {
+            "om3j8kyw": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787483372180
+            },
+            "k30akex7": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787483375906
+            },
+            "zq5qe1xc": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787483382810
+            },
+            "856x8380": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787483384784
+            }
+          },
+          "results": {
+            "om3j8kyw": -4,
+            "k30akex7": -14,
+            "856x8380": -12,
+            "zq5qe1xc": 30
+          }
+        },
+        {
+          "idx": 60,
+          "at": 1787483617786,
+          "winnerId": "856x8380",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 48,
+          "base": 1,
+          "entries": {
+            "856x8380": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1787483586312
+            },
+            "om3j8kyw": {
+              "remaining": 11,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787483599760
+            },
+            "k30akex7": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787483611405
+            },
+            "zq5qe1xc": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1787483617784
+            }
+          },
+          "results": {
+            "om3j8kyw": -22,
+            "k30akex7": -16,
+            "zq5qe1xc": -10,
+            "856x8380": 48
+          }
+        }
+      ],
+      "history": [],
+      "current": {
+        "idx": 61,
+        "entries": {},
+        "winnerId": "om3j8kyw"
+      },
+      "updatedAt": 1787550556781,
+      "name": "2026-08-23 牌局",
+      "unit": "分",
+      "bombMode": "max",
+      "maxMult": 0
+    },
+    "560600": {
+      "code": "560600",
+      "base": 1,
+      "day": "2026-11-28",
+      "createdAt": 1795852642423,
+      "players": [
+        {
+          "id": "7tys0pqn",
+          "name": "定定",
+          "device": "dev_9jljftj6",
+          "seen": 1796435150748,
+          "profileId": "mem_dingding",
+          "avatar": "lion"
+        },
+        {
+          "id": "twxtgug9",
+          "name": "小吴",
+          "device": null,
+          "seen": 1795852660545,
+          "profileId": "mem_xiaowu",
+          "avatar": "penguin"
+        },
+        {
+          "id": "mpbok3ni",
+          "name": "小丽",
+          "device": null,
+          "seen": 1795852668774,
+          "profileId": "mem_xiaoli",
+          "avatar": "hedgehog"
+        },
+        {
+          "id": "61ctsg5l",
+          "name": "夹子",
+          "device": null,
+          "seen": 1795852676343,
+          "profileId": "mem_jiazi",
+          "avatar": "panda"
+        }
+      ],
+      "rounds": [
+        {
+          "rid": "yq7n7jhd",
+          "idx": 1,
+          "at": 1795852714857,
+          "winnerId": "twxtgug9",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 38,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795852700338
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795852706094
+            },
+            "mpbok3ni": {
+              "remaining": 11,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795852711685
+            },
+            "61ctsg5l": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795852714856
+            }
+          },
+          "results": {
+            "7tys0pqn": -8,
+            "mpbok3ni": -22,
+            "61ctsg5l": -8,
+            "twxtgug9": 38
+          }
+        },
+        {
+          "rid": "botjvbfc",
+          "idx": 2,
+          "at": 1795853036594,
+          "winnerId": "mpbok3ni",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 30,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795853011140
+            },
+            "twxtgug9": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795853029395
+            },
+            "mpbok3ni": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795853032053
+            },
+            "61ctsg5l": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795853036592
+            }
+          },
+          "results": {
+            "7tys0pqn": -10,
+            "twxtgug9": -10,
+            "61ctsg5l": -10,
+            "mpbok3ni": 30
+          }
+        },
+        {
+          "rid": "1q0f5obp",
+          "idx": 3,
+          "at": 1795853265219,
+          "winnerId": "61ctsg5l",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 32,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795853257012
+            },
+            "twxtgug9": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795853259777
+            },
+            "mpbok3ni": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795853263272
+            },
+            "61ctsg5l": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795853265219
+            }
+          },
+          "results": {
+            "7tys0pqn": -14,
+            "twxtgug9": -14,
+            "mpbok3ni": -4,
+            "61ctsg5l": 32
+          }
+        },
+        {
+          "rid": "lxjzirsk",
+          "idx": 4,
+          "at": 1795853685525,
+          "winnerId": "mpbok3ni",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 9,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795853679195
+            },
+            "twxtgug9": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795853681289
+            },
+            "mpbok3ni": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795853683550
+            },
+            "61ctsg5l": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795853685524
+            }
+          },
+          "results": {
+            "7tys0pqn": -5,
+            "twxtgug9": -2,
+            "61ctsg5l": -2,
+            "mpbok3ni": 9
+          }
+        },
+        {
+          "rid": "kb2fm0o4",
+          "idx": 5,
+          "at": 1795853784738,
+          "winnerId": "61ctsg5l",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 17,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795853778867
+            },
+            "twxtgug9": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795853781876
+            },
+            "mpbok3ni": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795853783830
+            },
+            "61ctsg5l": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795853784738
+            }
+          },
+          "results": {
+            "7tys0pqn": -5,
+            "twxtgug9": -6,
+            "mpbok3ni": -6,
+            "61ctsg5l": 17
+          }
+        },
+        {
+          "rid": "v4ehvbem",
+          "idx": 6,
+          "at": 1795854189451,
+          "winnerId": "twxtgug9",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 44,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 12,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795854182412
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795854185205
+            },
+            "mpbok3ni": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795854188150
+            },
+            "61ctsg5l": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795854189451
+            }
+          },
+          "results": {
+            "7tys0pqn": -24,
+            "mpbok3ni": -6,
+            "61ctsg5l": -14,
+            "twxtgug9": 44
+          }
+        },
+        {
+          "rid": "jpkf2sq7",
+          "idx": 7,
+          "at": 1795854342382,
+          "winnerId": "7tys0pqn",
+          "bomb": "b4",
+          "bombMult": 3,
+          "pot": 57,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "at": 1795854329390
+            },
+            "twxtgug9": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795854334100
+            },
+            "mpbok3ni": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795854339444
+            },
+            "61ctsg5l": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795854342382
+            }
+          },
+          "results": {
+            "twxtgug9": -21,
+            "mpbok3ni": -18,
+            "61ctsg5l": -18,
+            "7tys0pqn": 57
+          }
+        },
+        {
+          "rid": "k8ghdqlv",
+          "idx": 8,
+          "at": 1795854755072,
+          "winnerId": "7tys0pqn",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 42,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795854748561
+            },
+            "twxtgug9": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795854750605
+            },
+            "mpbok3ni": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795854753345
+            },
+            "61ctsg5l": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795854755071
+            }
+          },
+          "results": {
+            "twxtgug9": -4,
+            "mpbok3ni": -18,
+            "61ctsg5l": -20,
+            "7tys0pqn": 42
+          }
+        },
+        {
+          "rid": "j2gspbvr",
+          "idx": 9,
+          "at": 1795855140063,
+          "winnerId": "7tys0pqn",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 34,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795855129991
+            },
+            "twxtgug9": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855133718
+            },
+            "mpbok3ni": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855136585
+            },
+            "61ctsg5l": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855140062
+            }
+          },
+          "results": {
+            "twxtgug9": -8,
+            "mpbok3ni": -14,
+            "61ctsg5l": -12,
+            "7tys0pqn": 34
+          }
+        },
+        {
+          "rid": "iipm5cnf",
+          "idx": 10,
+          "at": 1795855299458,
+          "winnerId": "twxtgug9",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 38,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855292773
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795855296316
+            },
+            "mpbok3ni": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855298142
+            },
+            "61ctsg5l": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855299457
+            }
+          },
+          "results": {
+            "7tys0pqn": -12,
+            "mpbok3ni": -12,
+            "61ctsg5l": -14,
+            "twxtgug9": 38
+          }
+        },
+        {
+          "rid": "fzyim1r8",
+          "idx": 11,
+          "at": 1795855420455,
+          "winnerId": "7tys0pqn",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 33,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795855408587
+            },
+            "twxtgug9": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855411096
+            },
+            "mpbok3ni": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855413628
+            },
+            "61ctsg5l": {
+              "remaining": 9,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1795855420455
+            }
+          },
+          "results": {
+            "twxtgug9": -8,
+            "mpbok3ni": -7,
+            "61ctsg5l": -18,
+            "7tys0pqn": 33
+          }
+        },
+        {
+          "rid": "efim5g2s",
+          "idx": 12,
+          "at": 1795855570868,
+          "winnerId": "7tys0pqn",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 29,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795855556310
+            },
+            "twxtgug9": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855560907
+            },
+            "mpbok3ni": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855567302
+            },
+            "61ctsg5l": {
+              "remaining": 8,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1795855570868
+            }
+          },
+          "results": {
+            "twxtgug9": -7,
+            "mpbok3ni": -6,
+            "61ctsg5l": -16,
+            "7tys0pqn": 29
+          }
+        },
+        {
+          "rid": "mfj6c89f",
+          "idx": 13,
+          "at": 1795855707647,
+          "winnerId": "7tys0pqn",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 40,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795855699919
+            },
+            "twxtgug9": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855704712
+            },
+            "mpbok3ni": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855706764
+            },
+            "61ctsg5l": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795855707646
+            }
+          },
+          "results": {
+            "twxtgug9": -14,
+            "mpbok3ni": -12,
+            "61ctsg5l": -14,
+            "7tys0pqn": 40
+          }
+        },
+        {
+          "rid": "ow4l4pq5",
+          "idx": 14,
+          "at": 1795856080111,
+          "winnerId": "mpbok3ni",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 24,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795856073915
+            },
+            "twxtgug9": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795856077318
+            },
+            "mpbok3ni": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795856078797
+            },
+            "61ctsg5l": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795856080110
+            }
+          },
+          "results": {
+            "7tys0pqn": -8,
+            "twxtgug9": -10,
+            "61ctsg5l": -6,
+            "mpbok3ni": 24
+          }
+        },
+        {
+          "rid": "zh5umovl",
+          "idx": 15,
+          "at": 1795856475764,
+          "winnerId": "7tys0pqn",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 5,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795856468467
+            },
+            "twxtgug9": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795856471171
+            },
+            "mpbok3ni": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795856473052
+            },
+            "61ctsg5l": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795856475763
+            }
+          },
+          "results": {
+            "twxtgug9": -2,
+            "mpbok3ni": -1,
+            "61ctsg5l": -2,
+            "7tys0pqn": 5
+          }
+        },
+        {
+          "rid": "qkbmzg6i",
+          "idx": 16,
+          "at": 1795856793791,
+          "winnerId": "61ctsg5l",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 48,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795856786072
+            },
+            "twxtgug9": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795856789742
+            },
+            "mpbok3ni": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795856791652
+            },
+            "61ctsg5l": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795856793791
+            }
+          },
+          "results": {
+            "7tys0pqn": -14,
+            "twxtgug9": -16,
+            "mpbok3ni": -18,
+            "61ctsg5l": 48
+          }
+        },
+        {
+          "rid": "i2ks3uj5",
+          "idx": 17,
+          "at": 1795856982862,
+          "winnerId": "7tys0pqn",
+          "bomb": "b4",
+          "bombMult": 3,
+          "pot": 78,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "at": 1795856970115
+            },
+            "twxtgug9": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795856971686
+            },
+            "mpbok3ni": {
+              "remaining": 12,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795856977789
+            },
+            "61ctsg5l": {
+              "remaining": 12,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795856982860
+            }
+          },
+          "results": {
+            "twxtgug9": -6,
+            "mpbok3ni": -36,
+            "61ctsg5l": -36,
+            "7tys0pqn": 78
+          }
+        },
+        {
+          "rid": "i2gg8d2r",
+          "idx": 18,
+          "at": 1795857164189,
+          "winnerId": "mpbok3ni",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 27,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795857159957
+            },
+            "twxtgug9": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795857161433
+            },
+            "mpbok3ni": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795857162808
+            },
+            "61ctsg5l": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795857164188
+            }
+          },
+          "results": {
+            "7tys0pqn": -10,
+            "twxtgug9": -10,
+            "61ctsg5l": -7,
+            "mpbok3ni": 27
+          }
+        },
+        {
+          "rid": "mm0cr4yn",
+          "idx": 19,
+          "at": 1795857441566,
+          "winnerId": "twxtgug9",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 27,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 11,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795857431989
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795857436350
+            },
+            "mpbok3ni": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795857440021
+            },
+            "61ctsg5l": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795857441565
+            }
+          },
+          "results": {
+            "7tys0pqn": -11,
+            "mpbok3ni": -10,
+            "61ctsg5l": -6,
+            "twxtgug9": 27
+          }
+        },
+        {
+          "rid": "psnka4to",
+          "idx": 20,
+          "at": 1795857637303,
+          "winnerId": "twxtgug9",
+          "bomb": "b4",
+          "bombMult": 3,
+          "pot": 69,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795857627075
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "at": 1795857630109
+            },
+            "mpbok3ni": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795857633267
+            },
+            "61ctsg5l": {
+              "remaining": 11,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795857637302
+            }
+          },
+          "results": {
+            "7tys0pqn": -24,
+            "mpbok3ni": -12,
+            "61ctsg5l": -33,
+            "twxtgug9": 69
+          }
+        },
+        {
+          "rid": "ze802aqn",
+          "idx": 21,
+          "at": 1795857816874,
+          "winnerId": "twxtgug9",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 24,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795857810169
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795857812632
+            },
+            "mpbok3ni": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795857815952
+            },
+            "61ctsg5l": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795857816873
+            }
+          },
+          "results": {
+            "7tys0pqn": -10,
+            "mpbok3ni": -7,
+            "61ctsg5l": -7,
+            "twxtgug9": 24
+          }
+        },
+        {
+          "rid": "p2ytoq6q",
+          "idx": 22,
+          "at": 1795858065524,
+          "winnerId": "mpbok3ni",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 23,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 12,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795858060190
+            },
+            "twxtgug9": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795858062432
+            },
+            "mpbok3ni": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795858063626
+            },
+            "61ctsg5l": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795858065523
+            }
+          },
+          "results": {
+            "7tys0pqn": -12,
+            "twxtgug9": -5,
+            "61ctsg5l": -6,
+            "mpbok3ni": 23
+          }
+        },
+        {
+          "rid": "vufp4ld8",
+          "idx": 23,
+          "at": 1795858466987,
+          "winnerId": "mpbok3ni",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 20,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795858459474
+            },
+            "twxtgug9": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795858463431
+            },
+            "mpbok3ni": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795858465637
+            },
+            "61ctsg5l": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795858466986
+            }
+          },
+          "results": {
+            "7tys0pqn": -6,
+            "twxtgug9": -8,
+            "61ctsg5l": -6,
+            "mpbok3ni": 20
+          }
+        },
+        {
+          "rid": "sh7yrcq4",
+          "idx": 24,
+          "at": 1795858693107,
+          "winnerId": "twxtgug9",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 40,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795858686814
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795858689251
+            },
+            "mpbok3ni": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795858691458
+            },
+            "61ctsg5l": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795858693106
+            }
+          },
+          "results": {
+            "7tys0pqn": -16,
+            "mpbok3ni": -10,
+            "61ctsg5l": -14,
+            "twxtgug9": 40
+          }
+        },
+        {
+          "rid": "z04vq7zl",
+          "idx": 25,
+          "at": 1795858969356,
+          "winnerId": "61ctsg5l",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 24,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795858962551
+            },
+            "twxtgug9": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795858964250
+            },
+            "mpbok3ni": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795858968074
+            },
+            "61ctsg5l": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795858969356
+            }
+          },
+          "results": {
+            "7tys0pqn": -9,
+            "twxtgug9": -10,
+            "mpbok3ni": -5,
+            "61ctsg5l": 24
+          }
+        },
+        {
+          "rid": "x5ovw21d",
+          "idx": 26,
+          "at": 1795859076589,
+          "winnerId": "7tys0pqn",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 20,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795859069833
+            },
+            "twxtgug9": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795859073658
+            },
+            "mpbok3ni": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795859075377
+            },
+            "61ctsg5l": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795859076588
+            }
+          },
+          "results": {
+            "twxtgug9": -8,
+            "mpbok3ni": -8,
+            "61ctsg5l": -4,
+            "7tys0pqn": 20
+          }
+        },
+        {
+          "rid": "muy4ugjo",
+          "idx": 27,
+          "at": 1795859718306,
+          "winnerId": "7tys0pqn",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 14,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795859712207
+            },
+            "twxtgug9": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795859714878
+            },
+            "mpbok3ni": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795859716463
+            },
+            "61ctsg5l": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795859718305
+            }
+          },
+          "results": {
+            "twxtgug9": -2,
+            "mpbok3ni": -7,
+            "61ctsg5l": -5,
+            "7tys0pqn": 14
+          }
+        },
+        {
+          "rid": "f8cceocb",
+          "idx": 28,
+          "at": 1795860253837,
+          "winnerId": "7tys0pqn",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 5,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795860247115
+            },
+            "twxtgug9": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860251947
+            },
+            "mpbok3ni": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860252974
+            },
+            "61ctsg5l": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860253836
+            }
+          },
+          "results": {
+            "twxtgug9": -3,
+            "mpbok3ni": -1,
+            "61ctsg5l": -1,
+            "7tys0pqn": 5
+          }
+        },
+        {
+          "rid": "hpvgxbpq",
+          "idx": 29,
+          "at": 1795860390944,
+          "winnerId": "twxtgug9",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 16,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860383775
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795860385975
+            },
+            "mpbok3ni": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860389210
+            },
+            "61ctsg5l": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860390943
+            }
+          },
+          "results": {
+            "7tys0pqn": -2,
+            "mpbok3ni": -7,
+            "61ctsg5l": -7,
+            "twxtgug9": 16
+          }
+        },
+        {
+          "rid": "7xm9a3fs",
+          "idx": 30,
+          "at": 1795860691076,
+          "winnerId": "7tys0pqn",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 40,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795860683466
+            },
+            "twxtgug9": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860686142
+            },
+            "mpbok3ni": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860689810
+            },
+            "61ctsg5l": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860691075
+            }
+          },
+          "results": {
+            "twxtgug9": -14,
+            "mpbok3ni": -8,
+            "61ctsg5l": -18,
+            "7tys0pqn": 40
+          }
+        },
+        {
+          "rid": "caxd6li0",
+          "idx": 31,
+          "at": 1795860841951,
+          "winnerId": "7tys0pqn",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 15,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795860833867
+            },
+            "twxtgug9": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860835838
+            },
+            "mpbok3ni": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860839842
+            },
+            "61ctsg5l": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860841950
+            }
+          },
+          "results": {
+            "twxtgug9": -2,
+            "mpbok3ni": -7,
+            "61ctsg5l": -6,
+            "7tys0pqn": 15
+          }
+        },
+        {
+          "rid": "lxhyop7p",
+          "idx": 32,
+          "at": 1795860977839,
+          "winnerId": "mpbok3ni",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 32,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860972137
+            },
+            "twxtgug9": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860973532
+            },
+            "mpbok3ni": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795860975172
+            },
+            "61ctsg5l": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795860977838
+            }
+          },
+          "results": {
+            "7tys0pqn": -12,
+            "twxtgug9": -14,
+            "61ctsg5l": -6,
+            "mpbok3ni": 32
+          }
+        },
+        {
+          "rid": "kq461u84",
+          "idx": 33,
+          "at": 1795861365434,
+          "winnerId": "twxtgug9",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 19,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795861357165
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795861358972
+            },
+            "mpbok3ni": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795861363100
+            },
+            "61ctsg5l": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795861365433
+            }
+          },
+          "results": {
+            "7tys0pqn": -6,
+            "mpbok3ni": -7,
+            "61ctsg5l": -6,
+            "twxtgug9": 19
+          }
+        },
+        {
+          "rid": "09fgia4m",
+          "idx": 34,
+          "at": 1795861638587,
+          "winnerId": "61ctsg5l",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 34,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795861631713
+            },
+            "twxtgug9": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795861634337
+            },
+            "mpbok3ni": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795861636689
+            },
+            "61ctsg5l": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795861638586
+            }
+          },
+          "results": {
+            "7tys0pqn": -16,
+            "twxtgug9": -10,
+            "mpbok3ni": -8,
+            "61ctsg5l": 34
+          }
+        },
+        {
+          "rid": "oa3c4rjr",
+          "idx": 35,
+          "at": 1795862050717,
+          "winnerId": "7tys0pqn",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 14,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795862044945
+            },
+            "twxtgug9": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795862047032
+            },
+            "mpbok3ni": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795862049359
+            },
+            "61ctsg5l": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795862050716
+            }
+          },
+          "results": {
+            "twxtgug9": -7,
+            "mpbok3ni": -6,
+            "61ctsg5l": -1,
+            "7tys0pqn": 14
+          }
+        },
+        {
+          "rid": "y7ryen5h",
+          "idx": 36,
+          "at": 1795862229468,
+          "winnerId": "7tys0pqn",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 32,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795862218106
+            },
+            "twxtgug9": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795862221808
+            },
+            "mpbok3ni": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795862227385
+            },
+            "61ctsg5l": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795862229468
+            }
+          },
+          "results": {
+            "twxtgug9": -18,
+            "mpbok3ni": -6,
+            "61ctsg5l": -8,
+            "7tys0pqn": 32
+          }
+        },
+        {
+          "rid": "nsxrvxc2",
+          "idx": 37,
+          "at": 1795862366260,
+          "winnerId": "mpbok3ni",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 22,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795862357732
+            },
+            "twxtgug9": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795862358917
+            },
+            "mpbok3ni": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795862359720
+            },
+            "61ctsg5l": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795862366259
+            }
+          },
+          "results": {
+            "7tys0pqn": -8,
+            "twxtgug9": -8,
+            "61ctsg5l": -6,
+            "mpbok3ni": 22
+          }
+        },
+        {
+          "rid": "aycftr5q",
+          "idx": 38,
+          "at": 1795862764424,
+          "winnerId": "7tys0pqn",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 9,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795862758586
+            },
+            "twxtgug9": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795862762466
+            },
+            "mpbok3ni": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795862763326
+            },
+            "61ctsg5l": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795862764423
+            }
+          },
+          "results": {
+            "twxtgug9": -3,
+            "mpbok3ni": -1,
+            "61ctsg5l": -5,
+            "7tys0pqn": 9
+          }
+        },
+        {
+          "rid": "ok781ivp",
+          "idx": 39,
+          "at": 1795862854459,
+          "winnerId": "7tys0pqn",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 30,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795862844954
+            },
+            "twxtgug9": {
+              "remaining": 5,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1795862849532
+            },
+            "mpbok3ni": {
+              "remaining": 5,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1795862851947
+            },
+            "61ctsg5l": {
+              "remaining": 5,
+              "guangtou": true,
+              "bomb": null,
+              "at": 1795862854458
+            }
+          },
+          "results": {
+            "twxtgug9": -10,
+            "mpbok3ni": -10,
+            "61ctsg5l": -10,
+            "7tys0pqn": 30
+          }
+        },
+        {
+          "rid": "2jsessbv",
+          "idx": 40,
+          "at": 1795863293744,
+          "winnerId": "twxtgug9",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 24,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795863283218
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795863286751
+            },
+            "mpbok3ni": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795863291910
+            },
+            "61ctsg5l": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795863293744
+            }
+          },
+          "results": {
+            "7tys0pqn": -6,
+            "mpbok3ni": -10,
+            "61ctsg5l": -8,
+            "twxtgug9": 24
+          }
+        },
+        {
+          "rid": "as0o5elw",
+          "idx": 41,
+          "at": 1795863654048,
+          "winnerId": "mpbok3ni",
+          "bomb": "b4",
+          "bombMult": 3,
+          "pot": 66,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795863641740
+            },
+            "twxtgug9": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795863647208
+            },
+            "mpbok3ni": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "at": 1795863650302
+            },
+            "61ctsg5l": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795863654047
+            }
+          },
+          "results": {
+            "7tys0pqn": -30,
+            "twxtgug9": -15,
+            "61ctsg5l": -21,
+            "mpbok3ni": 66
+          }
+        },
+        {
+          "rid": "sl6kpvf9",
+          "idx": 42,
+          "at": 1795863742720,
+          "winnerId": "twxtgug9",
+          "bomb": "b3",
+          "bombMult": 2,
+          "pot": 28,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795863734985
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "at": 1795863736992
+            },
+            "mpbok3ni": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795863740023
+            },
+            "61ctsg5l": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795863742719
+            }
+          },
+          "results": {
+            "7tys0pqn": -10,
+            "mpbok3ni": -10,
+            "61ctsg5l": -8,
+            "twxtgug9": 28
+          }
+        },
+        {
+          "rid": "twj4jhz9",
+          "idx": 43,
+          "at": 1795864166010,
+          "winnerId": "twxtgug9",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 23,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795864159688
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795864162056
+            },
+            "mpbok3ni": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795864164585
+            },
+            "61ctsg5l": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795864166009
+            }
+          },
+          "results": {
+            "7tys0pqn": -3,
+            "mpbok3ni": -10,
+            "61ctsg5l": -10,
+            "twxtgug9": 23
+          }
+        },
+        {
+          "rid": "n99deckf",
+          "idx": 44,
+          "at": 1795864574116,
+          "winnerId": "61ctsg5l",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 13,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795864566654
+            },
+            "twxtgug9": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795864569423
+            },
+            "mpbok3ni": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795864572071
+            },
+            "61ctsg5l": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795864574115
+            }
+          },
+          "results": {
+            "7tys0pqn": -3,
+            "twxtgug9": -3,
+            "mpbok3ni": -7,
+            "61ctsg5l": 13
+          }
+        },
+        {
+          "rid": "47fq17dz",
+          "idx": 45,
+          "at": 1795864777465,
+          "winnerId": "twxtgug9",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 24,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795864770752
+            },
+            "twxtgug9": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795864772165
+            },
+            "mpbok3ni": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795864773649
+            },
+            "61ctsg5l": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795864777464
+            }
+          },
+          "results": {
+            "7tys0pqn": -6,
+            "mpbok3ni": -10,
+            "61ctsg5l": -8,
+            "twxtgug9": 24
+          }
+        },
+        {
+          "rid": "912gov17",
+          "idx": 46,
+          "at": 1795865168337,
+          "winnerId": "mpbok3ni",
+          "bomb": "normal",
+          "bombMult": 1,
+          "pot": 18,
+          "base": 1,
+          "entries": {
+            "7tys0pqn": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795865161765
+            },
+            "twxtgug9": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795865165473
+            },
+            "mpbok3ni": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "at": 1795865166372
+            },
+            "61ctsg5l": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1795865168336
+            }
+          },
+          "results": {
+            "7tys0pqn": -5,
+            "twxtgug9": -3,
+            "61ctsg5l": -10,
+            "mpbok3ni": 18
+          }
+        }
+      ],
+      "history": [],
+      "current": {
+        "idx": 47,
+        "entries": {},
+        "winnerId": null
+      },
+      "updatedAt": 1796435150749,
+      "name": "2026-11-28 牌局",
+      "unit": "分",
+      "bombMode": "max",
+      "maxMult": 0
+    },
+    "738279": {
+      "code": "738279",
+      "name": "常玩牌友",
+      "base": 1,
+      "unit": "分",
+      "bombMode": "max",
+      "maxMult": 0,
+      "day": "2026-12-04",
+      "createdAt": 1796391432018,
+      "players": [
+        {
+          "id": "78brfx71",
+          "profileId": "mem_dingding",
+          "name": "定定",
+          "avatar": "lion",
+          "active": true,
+          "device": "dev_etm9yqxr",
+          "seen": 1796391432018
+        },
+        {
+          "id": "y528zco0",
+          "profileId": "mem_jiazi",
+          "name": "夹子",
+          "avatar": "panda",
+          "active": true,
+          "device": "dev_etm9yqxr",
+          "seen": 1796391432018
+        },
+        {
+          "id": "2p72n172",
+          "profileId": "mem_xiaoli",
+          "name": "小丽",
+          "avatar": "hedgehog",
+          "active": true,
+          "device": "dev_etm9yqxr",
+          "seen": 1796391432018
+        },
+        {
+          "id": "rx6acmil",
+          "profileId": "mem_xiaowu",
+          "name": "小吴",
+          "avatar": "penguin",
+          "active": true,
+          "device": "dev_etm9yqxr",
+          "seen": 1796391432018
+        }
+      ],
+      "rounds": [
+        {
+          "rid": "dne9y5cu",
+          "idx": 1,
+          "at": 1796391799206,
+          "winnerId": "y528zco0",
+          "bombMode": "max",
+          "bomb": "b3",
+          "bombCount": 0,
+          "bombMult": 2,
+          "pot": 38,
+          "base": 1,
+          "entries": {
+            "y528zco0": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "bombCount": 0,
+              "at": 1796391784402
+            },
+            "78brfx71": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796391791315
+            },
+            "2p72n172": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796391796862
+            },
+            "rx6acmil": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796391799205
+            }
+          },
+          "results": {
+            "78brfx71": -12,
+            "2p72n172": -12,
+            "rx6acmil": -14,
+            "y528zco0": 38
+          }
+        },
+        {
+          "rid": "8zyg5vi6",
+          "idx": 2,
+          "at": 1796392214196,
+          "winnerId": "2p72n172",
+          "bombMode": "max",
+          "bomb": "b3",
+          "bombCount": 0,
+          "bombMult": 2,
+          "pot": 22,
+          "base": 1,
+          "entries": {
+            "2p72n172": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "bombCount": 0,
+              "at": 1796392205185
+            },
+            "78brfx71": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796392209579
+            },
+            "y528zco0": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796392212125
+            },
+            "rx6acmil": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796392214195
+            }
+          },
+          "results": {
+            "78brfx71": -12,
+            "y528zco0": -6,
+            "rx6acmil": -4,
+            "2p72n172": 22
+          }
+        },
+        {
+          "rid": "esk5heof",
+          "idx": 3,
+          "at": 1796392605605,
+          "winnerId": "78brfx71",
+          "bombMode": "max",
+          "bomb": "b4",
+          "bombCount": 0,
+          "bombMult": 3,
+          "pot": 90,
+          "base": 1,
+          "entries": {
+            "78brfx71": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "bombCount": 0,
+              "at": 1796392580622
+            },
+            "y528zco0": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796392589651
+            },
+            "2p72n172": {
+              "remaining": 12,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796392597724
+            },
+            "rx6acmil": {
+              "remaining": 11,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796392605604
+            }
+          },
+          "results": {
+            "y528zco0": -21,
+            "2p72n172": -36,
+            "rx6acmil": -33,
+            "78brfx71": 90
+          }
+        },
+        {
+          "rid": "9auc2sbt",
+          "idx": 4,
+          "at": 1796393083806,
+          "winnerId": "78brfx71",
+          "bombMode": "max",
+          "bomb": "normal",
+          "bombCount": 0,
+          "bombMult": 1,
+          "pot": 11,
+          "base": 1,
+          "entries": {
+            "78brfx71": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "bombCount": 0,
+              "at": 1796393072276
+            },
+            "y528zco0": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796393074778
+            },
+            "2p72n172": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796393081887
+            },
+            "rx6acmil": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796393083805
+            }
+          },
+          "results": {
+            "y528zco0": -1,
+            "2p72n172": -6,
+            "rx6acmil": -4,
+            "78brfx71": 11
+          }
+        },
+        {
+          "rid": "bttv15d7",
+          "idx": 5,
+          "at": 1796393649191,
+          "winnerId": "rx6acmil",
+          "bombMode": "max",
+          "bomb": "normal",
+          "bombCount": 0,
+          "bombMult": 1,
+          "pot": 6,
+          "base": 1,
+          "entries": {
+            "rx6acmil": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "bombCount": 0,
+              "at": 1796393576148
+            },
+            "78brfx71": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796393639935
+            },
+            "y528zco0": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796393641961
+            },
+            "2p72n172": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796393649189
+            }
+          },
+          "results": {
+            "78brfx71": -1,
+            "y528zco0": -3,
+            "2p72n172": -2,
+            "rx6acmil": 6
+          }
+        },
+        {
+          "rid": "4ywefe30",
+          "idx": 6,
+          "at": 1796394023901,
+          "winnerId": "rx6acmil",
+          "bombMode": "max",
+          "bomb": "b4",
+          "bombCount": 0,
+          "bombMult": 3,
+          "pot": 48,
+          "base": 1,
+          "entries": {
+            "rx6acmil": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "bombCount": 0,
+              "at": 1796394017002
+            },
+            "78brfx71": {
+              "remaining": 1,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796394019230
+            },
+            "y528zco0": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796394021777
+            },
+            "2p72n172": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796394023900
+            }
+          },
+          "results": {
+            "78brfx71": -3,
+            "y528zco0": -24,
+            "2p72n172": -21,
+            "rx6acmil": 48
+          }
+        },
+        {
+          "rid": "fyfmvjnx",
+          "idx": 7,
+          "at": 1796394190455,
+          "winnerId": "2p72n172",
+          "bombMode": "max",
+          "bomb": "normal",
+          "bombCount": 0,
+          "bombMult": 1,
+          "pot": 24,
+          "base": 1,
+          "entries": {
+            "2p72n172": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "bombCount": 0,
+              "at": 1796394170745
+            },
+            "78brfx71": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796394174750
+            },
+            "y528zco0": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796394182411
+            },
+            "rx6acmil": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796394190453
+            }
+          },
+          "results": {
+            "78brfx71": -8,
+            "y528zco0": -7,
+            "rx6acmil": -9,
+            "2p72n172": 24
+          }
+        },
+        {
+          "rid": "vzsi212f",
+          "idx": 8,
+          "at": 1796394646078,
+          "winnerId": "rx6acmil",
+          "bombMode": "max",
+          "bomb": "normal",
+          "bombCount": 0,
+          "bombMult": 1,
+          "pot": 10,
+          "base": 1,
+          "entries": {
+            "rx6acmil": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "bombCount": 0,
+              "at": 1796394633504
+            },
+            "78brfx71": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796394637636
+            },
+            "y528zco0": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796394642318
+            },
+            "2p72n172": {
+              "remaining": 3,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796394646076
+            }
+          },
+          "results": {
+            "78brfx71": -3,
+            "y528zco0": -4,
+            "2p72n172": -3,
+            "rx6acmil": 10
+          }
+        },
+        {
+          "rid": "ljkgm5un",
+          "idx": 9,
+          "at": 1796395077972,
+          "winnerId": "78brfx71",
+          "bombMode": "max",
+          "bomb": "normal",
+          "bombCount": 0,
+          "bombMult": 1,
+          "pot": 10,
+          "base": 1,
+          "entries": {
+            "78brfx71": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "bombCount": 0,
+              "at": 1796395071552
+            },
+            "y528zco0": {
+              "remaining": 2,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796395075476
+            },
+            "2p72n172": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796395077062
+            },
+            "rx6acmil": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796395077972
+            }
+          },
+          "results": {
+            "y528zco0": -2,
+            "2p72n172": -4,
+            "rx6acmil": -4,
+            "78brfx71": 10
+          }
+        },
+        {
+          "rid": "ucmhaqkl",
+          "idx": 10,
+          "at": 1796395383026,
+          "winnerId": "y528zco0",
+          "bombMode": "max",
+          "bomb": "b3",
+          "bombCount": 0,
+          "bombMult": 2,
+          "pot": 40,
+          "base": 1,
+          "entries": {
+            "y528zco0": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "bombCount": 0,
+              "at": 1796395371886
+            },
+            "78brfx71": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796395375783
+            },
+            "2p72n172": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796395379903
+            },
+            "rx6acmil": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796395383026
+            }
+          },
+          "results": {
+            "78brfx71": -12,
+            "2p72n172": -10,
+            "rx6acmil": -18,
+            "y528zco0": 40
+          }
+        },
+        {
+          "rid": "amy31qbk",
+          "idx": 11,
+          "at": 1796395571525,
+          "winnerId": "2p72n172",
+          "bombMode": "max",
+          "bomb": "b4",
+          "bombCount": 0,
+          "bombMult": 3,
+          "pot": 66,
+          "base": 1,
+          "entries": {
+            "2p72n172": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "bombCount": 0,
+              "at": 1796395553645
+            },
+            "78brfx71": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796395555797
+            },
+            "y528zco0": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796395560439
+            },
+            "rx6acmil": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796395571525
+            }
+          },
+          "results": {
+            "78brfx71": -18,
+            "y528zco0": -24,
+            "rx6acmil": -24,
+            "2p72n172": 66
+          }
+        },
+        {
+          "rid": "6gdvsf8a",
+          "idx": 12,
+          "at": 1796395734804,
+          "winnerId": "78brfx71",
+          "bombMode": "max",
+          "bomb": "b3",
+          "bombCount": 0,
+          "bombMult": 2,
+          "pot": 40,
+          "base": 1,
+          "entries": {
+            "78brfx71": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "bombCount": 0,
+              "at": 1796395725382
+            },
+            "y528zco0": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796395729997
+            },
+            "2p72n172": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796395733854
+            },
+            "rx6acmil": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796395734803
+            }
+          },
+          "results": {
+            "y528zco0": -14,
+            "2p72n172": -14,
+            "rx6acmil": -12,
+            "78brfx71": 40
+          }
+        },
+        {
+          "rid": "p95zis8f",
+          "idx": 13,
+          "at": 1796396013529,
+          "winnerId": "rx6acmil",
+          "bombMode": "max",
+          "bomb": "b3",
+          "bombCount": 0,
+          "bombMult": 2,
+          "pot": 44,
+          "base": 1,
+          "entries": {
+            "rx6acmil": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b3",
+              "bombCount": 0,
+              "at": 1796395997474
+            },
+            "78brfx71": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796396004593
+            },
+            "y528zco0": {
+              "remaining": 7,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796396008324
+            },
+            "2p72n172": {
+              "remaining": 6,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796396013528
+            }
+          },
+          "results": {
+            "78brfx71": -18,
+            "y528zco0": -14,
+            "2p72n172": -12,
+            "rx6acmil": 44
+          }
+        },
+        {
+          "rid": "u31y1gpv",
+          "idx": 14,
+          "at": 1796396248276,
+          "winnerId": "rx6acmil",
+          "bombMode": "max",
+          "bomb": "b4",
+          "bombCount": 0,
+          "bombMult": 3,
+          "pot": 66,
+          "base": 1,
+          "entries": {
+            "rx6acmil": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "b4",
+              "bombCount": 0,
+              "at": 1796396236754
+            },
+            "78brfx71": {
+              "remaining": 8,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796396239282
+            },
+            "y528zco0": {
+              "remaining": 5,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796396245056
+            },
+            "2p72n172": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796396248275
+            }
+          },
+          "results": {
+            "78brfx71": -24,
+            "y528zco0": -15,
+            "2p72n172": -27,
+            "rx6acmil": 66
+          }
+        },
+        {
+          "rid": "549kkudd",
+          "idx": 15,
+          "at": 1796396466405,
+          "winnerId": "78brfx71",
+          "bombMode": "max",
+          "bomb": "normal",
+          "bombCount": 0,
+          "bombMult": 1,
+          "pot": 23,
+          "base": 1,
+          "entries": {
+            "78brfx71": {
+              "remaining": 0,
+              "guangtou": false,
+              "bomb": "normal",
+              "bombCount": 0,
+              "at": 1796396450551
+            },
+            "y528zco0": {
+              "remaining": 10,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796396455854
+            },
+            "2p72n172": {
+              "remaining": 9,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796396461249
+            },
+            "rx6acmil": {
+              "remaining": 4,
+              "guangtou": false,
+              "bomb": null,
+              "at": 1796396466404
+            }
+          },
+          "results": {
+            "y528zco0": -10,
+            "2p72n172": -9,
+            "rx6acmil": -4,
+            "78brfx71": 23
+          }
+        }
+      ],
+      "history": [],
+      "current": {
+        "idx": 16,
+        "entries": {},
+        "winnerId": null,
+        "bomb": "normal",
+        "bombCount": 0
+      },
+      "updatedAt": 1796396466405,
+      "aiCache": null
+    }
+  },
+  "ai": null,
+  "mute": null,
+  "last": "738279"
+}
