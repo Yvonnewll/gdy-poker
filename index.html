@@ -793,7 +793,10 @@ function loadRoster(){
     var d3 = defaultRoster(); saveRoster(d3); return d3;
   }
 }
-function saveRoster(r){ LS.setItem(ROSTER_KEY, JSON.stringify(r)); }
+function saveRoster(r){
+  LS.setItem(ROSTER_KEY, JSON.stringify(r));
+  if(!ledgerImporting) scheduleLedgerSync();
+}
 function findMemberById(roster, mid){
   for(var i=0;i<roster.groups.length;i++){
     var ms = roster.groups[i].members || [];
@@ -985,6 +988,7 @@ function saveRoom(r, silent){
   r.updatedAt = Date.now();
   LS.setItem(roomKey(r.code), JSON.stringify(r));
   if(chan && !silent){ try{ chan.postMessage({code:r.code, at:r.updatedAt}); }catch(e){} }
+  if(!ledgerImporting) scheduleLedgerSync();
 }
 function openChannel(code){
   if(chan){ try{ chan.close(); }catch(e){} chan = null; }
@@ -1274,6 +1278,7 @@ function deleteSavedRoom(code, ev){
   if(LS.getItem('gdy_last') === code) LS.removeItem('gdy_last');
   if(S.room && S.room.code === code){ S.room = null; S.view = 'lobby'; }
   toast('已删除房间 ' + code);
+  if(!ledgerImporting) scheduleLedgerSync();
   render();
 }
 
@@ -1743,7 +1748,8 @@ function render(){
        + '<div class="logo">🃏 第 ' + r.current.idx + ' 局记账</div>'
        + '<div class="rc">' + hhmm(Date.now()) + '</div>';
   } else if(r && S.view === 'room'){
-    tb = '<div class="logo" onclick="openRenameRoom(\''+r.code+'\')" style="cursor:pointer"><span class="suit-dot">♠</span> ' + esc(r.name || '未命名牌局') + '</div>'
+    tb = '<div class="back" onclick="go(\'lobby\')">首页</div>'
+       + '<div class="logo" onclick="openRenameRoom(\''+r.code+'\')" style="cursor:pointer"><span class="suit-dot">♠</span> ' + esc(r.name || '未命名牌局') + '</div>'
        + '<div class="rc"><span style="cursor:pointer;color:var(--gold-bright)" onclick="openRenameRoom(\''+r.code+'\')">改名</span></div>';
   } else if(r){
     tb = '<div class="logo"><span class="suit-dot">♠</span> ' + esc(r.name || '干瞪眼牌桌') + '</div>'
@@ -1850,7 +1856,11 @@ function navTab(tab){
   S.bootTable = false;
   S.modal = null;
   if(tab === 'mine' || tab === 'groups'){ go('mine'); return; }
-  if(tab === 'table'){ go(S.room ? 'room' : 'lobby'); return; }
+  if(tab === 'table'){
+    if(S.view === 'lobby') return;
+    go(S.room ? 'room' : 'lobby');
+    return;
+  }
   if(tab === 'stats' || tab === 'review'){
     ensureRecentRoom();
     go(tab);
@@ -3569,10 +3579,24 @@ function mergeRoom(cur, src){
     cur.history.push(hc);
     hHave[h.at] = 1;
   });
-  if(src.day && !cur.day) cur.day = src.day;
+  var srcNewer = (src.updatedAt || 0) >= (cur.updatedAt || 0);
+  if(srcNewer){
+    if(src.name) cur.name = src.name;
+    if(src.base) cur.base = src.base;
+    if(src.unit) cur.unit = src.unit;
+    if(src.bombMode) cur.bombMode = src.bombMode;
+    if(src.maxMult != null) cur.maxMult = src.maxMult;
+    if(src.day) cur.day = src.day;
+  } else if(src.day && !cur.day) cur.day = src.day;
   return normalizeRoom(cur);
 }
 function doImport(text, opts){
+  opts = opts || {};
+  ledgerImporting = true;
+  try { return doImportBody(text, opts); }
+  finally { ledgerImporting = false; }
+}
+function doImportBody(text, opts){
   opts = opts || {};
   var data = text;
   if(typeof text === 'string'){
@@ -3844,10 +3868,11 @@ function vMySettings(){
     + settingLine('单局封顶', capLabel, "openSetting('max')")
     + settingLine('历史归档', r ? (r.history.length + ' 条') : '未开桌', "openSetting('history')")
     + settingLine('归档重置今日', r ? (r.rounds.length + ' 局') : '未开桌', "openSetting('reset')")
-    + settingLine('返回大厅', r ? (r.name || '当前牌桌') : '未开桌', "openSetting('leave')");
+    + settingLine('返回首页', r ? (r.name || '当前牌桌') : '未开桌', "openSetting('leave')");
   var sysRows = ''
     + settingLine('音效彩蛋', FX.muted ? '关' : '开', "openSetting('sound')")
-    + settingLine('备份与恢复', '导出或导入', "openSetting('backup')");
+    + settingLine('备份与恢复', '导出或导入', "openSetting('backup')")
+    + settingLine('写回线上', loadSyncToken() ? '已填写' : '未填写', "openSetting('syncToken')");
   var aiRows = ''
     + settingLine('启用 AI 锐评', ai.on ? '开' : '关', "openSetting('aiOn')")
     + settingLine('接口地址', ai.base || '未填写', "openSetting('aiBase')")
@@ -3912,6 +3937,10 @@ function mSetting(){
     title = '本地代理';
     field = '<div class="sw-row"><div><div class="sw-t">走本地代理</div><div class="sw-d">隐藏 Key，并绕过浏览器跨域限制</div></div>'
       + '<label class="sw"><input id="set-ai-proxy" type="checkbox" '+(ai.proxy?'checked':'')+'><span></span></label></div>';
+  } else if(key === 'syncToken'){
+    title = '写回线上';
+    field = '<div class="hint" style="margin-top:0">记分、改名会写进大家打开的那份账本。令牌只留在这台手机，不要发到微信群。GitHub 里建一个只含 gdy-poker、Contents 为读写的 Fine-grained token，粘贴到下面。</div>'
+      + '<div class="field"><label>GitHub 令牌</label><input id="set-sync-token" type="password" autocomplete="off" placeholder="github_pat_..." value="'+esc(loadSyncToken())+'"></div>';
   }
   return '<div class="modal" onclick="event.stopPropagation()">'
     + '<div class="mh">'+esc(title)+'<span class="x" onclick="closeModal()">×</span></div>'
@@ -3946,15 +3975,158 @@ function saveSetting(){
     if(key === 'aiKey') cfg.key = (document.getElementById('set-ai-key').value || '').trim();
     if(key === 'aiModel') cfg.model = (document.getElementById('set-ai-model').value || '').trim() || cfg.model;
     saveAI(cfg);
+  } else if(key === 'syncToken'){
+    saveSyncToken((document.getElementById('set-sync-token').value || '').trim());
+    closeModal();
+    render();
+    if(loadSyncToken()) pushLedger();
+    else toast('已停止写回。这台手机的修改只留在本地');
+    return;
   }
   closeModal();
   toast('已保存');
 }
+var ledgerMeta = null;
+var ledgerImporting = false;
+var ledgerTimer = null;
+var ledgerBusy = false;
+var ledgerAgain = false;
+var LEDGER_REPO = 'Yvonnewll/gdy-poker';
+var LEDGER_PATH = 'data/history.json';
+function loadSyncToken(){ return (LS.getItem('gdy_sync_token') || '').trim(); }
+function saveSyncToken(token){
+  if(token) LS.setItem('gdy_sync_token', token);
+  else LS.removeItem('gdy_sync_token');
+}
+function scheduleLedgerSync(){
+  if(!loadSyncToken()) return;
+  if(!S || S.histState !== 'ready'){
+    if(S) S.ledgerAfterReady = true;
+    return;
+  }
+  if(ledgerTimer) clearTimeout(ledgerTimer);
+  ledgerTimer = setTimeout(function(){ ledgerTimer = null; pushLedger(); }, 1500);
+}
+function ledgerFingerprint(){
+  var rooms = allRooms();
+  return Object.keys(rooms).sort().map(function(code){
+    var r = rooms[code];
+    var last = 0;
+    (r.rounds || []).forEach(function(rd){ if((rd.at || 0) > last) last = rd.at; });
+    return code + ':' + (r.name || '') + ':' + (r.rounds || []).length + ':' + last + ':' + (r.base || '');
+  }).join('|');
+}
+function buildPublishedHistory(){
+  return {
+    app:'gdy-score',
+    version:2,
+    exportedAt:new Date().toISOString(),
+    merge: ledgerMeta || {
+      note:'手机记账写回。丁大爷算定定，丽子算小丽。',
+      aliases:{'丁大爷':'定定','丽子':'小丽'},
+      unmappedNames:['小刘','小谷']
+    },
+    roster: S.roster,
+    rooms: allRooms()
+  };
+}
+function utf8ToB64(str){
+  var bytes = new TextEncoder().encode(str);
+  var bin = '';
+  for(var i = 0; i < bytes.length; i += 0x8000){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+function b64ToUtf8(b64){
+  var bin = atob(String(b64 || '').replace(/\s/g, ''));
+  var bytes = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function ledgerHeaders(token){
+  return {
+    Authorization:'Bearer ' + token,
+    Accept:'application/vnd.github+json',
+    'Content-Type':'application/json',
+    'X-GitHub-Api-Version':'2022-11-28'
+  };
+}
+function ledgerErrorText(status){
+  if(status === 401) return '令牌无效或已过期，写回失败';
+  if(status === 403) return '令牌没有 gdy-poker 的写入权限';
+  if(status === 404) return '没有找到线上账本';
+  return '写回失败，这次修改只留在本机';
+}
+function pushLedger(){
+  var token = loadSyncToken();
+  if(!token) return;
+  if(S.histState !== 'ready'){ S.ledgerAfterReady = true; return; }
+  if(ledgerBusy){ ledgerAgain = true; return; }
+  ledgerBusy = true;
+  var url = 'https://api.github.com/repos/' + LEDGER_REPO + '/contents/' + LEDGER_PATH;
+  function finish(msg){
+    ledgerBusy = false;
+    if(msg) toast(msg);
+    if(ledgerAgain){
+      ledgerAgain = false;
+      scheduleLedgerSync();
+    }
+  }
+  function putWithSha(sha, attempt){
+    var content = utf8ToB64(JSON.stringify(buildPublishedHistory(), null, 2) + '\n');
+    return fetch(url, {
+      method:'PUT',
+      headers: ledgerHeaders(token),
+      body: JSON.stringify({
+        message:'记分：更新牌局账本',
+        content: content,
+        sha: sha,
+        branch:'main'
+      })
+    }).then(function(res){
+      if(res.status === 409 && attempt < 1){
+        return fetch(url + '?ref=main', {headers: ledgerHeaders(token)})
+          .then(function(getRes){ if(!getRes.ok) throw new Error(String(getRes.status)); return getRes.json(); })
+          .then(function(remote){
+            try{ doImport(JSON.parse(b64ToUtf8(remote.content)), {quiet:true}); }catch(e){}
+            if(S.room){ var fresh = loadRoom(S.room.code); if(fresh) S.room = fresh; }
+            render();
+            return putWithSha(remote.sha, attempt + 1);
+          });
+      }
+      if(!res.ok) throw new Error(String(res.status));
+      return res.json();
+    });
+  }
+  fetch(url + '?ref=main', {headers: ledgerHeaders(token)})
+    .then(function(res){ if(!res.ok) throw new Error(String(res.status)); return res.json(); })
+    .then(function(remote){ return putWithSha(remote.sha, 0); })
+    .then(function(){ finish('已写回线上。别人重新打开链接，大约一分钟后能看到'); })
+    .catch(function(err){
+      var status = parseInt(err && err.message, 10);
+      finish(ledgerErrorText(status));
+    });
+}
+function refreshPublishedLedger(){
+  if(S.histState !== 'ready' || ledgerBusy || S.view === 'entry' || S.modal) return;
+  var before = ledgerFingerprint();
+  fetch('data/history.json?t=' + Date.now(), {cache:'no-store'})
+    .then(function(res){ if(!res.ok) throw new Error('status'); return res.json(); })
+    .then(function(data){
+      if(data && data.merge) ledgerMeta = data.merge;
+      doImport(data, {quiet:true});
+      if(S.room){ var fresh = loadRoom(S.room.code); if(fresh) S.room = fresh; }
+      if(ledgerFingerprint() !== before && S.view !== 'entry' && !S.modal) render();
+    })
+    .catch(function(){});
+}
 function loadPublishedHistory(){
   S.histState = 'loading';
-  fetch('data/history.json?v=20261206', {cache:'no-store'})
+  fetch('data/history.json?t=' + Date.now(), {cache:'no-store'})
     .then(function(res){ if(!res.ok) throw new Error('status '+res.status); return res.json(); })
     .then(function(data){
+      if(data && data.merge) ledgerMeta = data.merge;
       doImport(data, {quiet:true});
       S.histState = 'ready';
       if(S.bootTable){
@@ -3962,12 +4134,24 @@ function loadPublishedHistory(){
         S.view = S.room ? 'room' : 'lobby';
       }
       render();
+      if(S.ledgerAfterReady && loadSyncToken()){
+        S.ledgerAfterReady = false;
+        scheduleLedgerSync();
+      }
     })
     .catch(function(){
       S.histState = 'error';
       render();
     });
 }
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'hidden' && ledgerTimer){
+    clearTimeout(ledgerTimer);
+    ledgerTimer = null;
+    pushLedger();
+  }
+});
+setInterval(refreshPublishedLedger, 45000);
 
 /* ---------- 启动 ---------- */
 deviceId();
