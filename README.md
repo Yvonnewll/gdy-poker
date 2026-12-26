@@ -4,19 +4,20 @@
 
 在线访问：https://yvonnewll.github.io/gdy-poker/
 
-打开页面会先读本机 `localStorage` 里的 `gdy_room_*`，再拉取 `data/history.json` 合并。记分、改名、删局先写本机，再自动提交到云端账本。浏览器里不用填 GitHub 令牌。
+打开页面先用牌友名字和密码登录。登录态留在本机，换浏览器需重新登录。登录后只看自己参与过的局，保存后自动写云端。浏览器里不用填 GitHub 令牌，也不再使用房间口令。
 
-## 云端写入
+## 登录与云端写入
 
-GitHub 写入密钥只放在 Cloudflare Worker 的 secret 里，不写进网页，也不写进仓库。写接口只接受对本账本的合并：请求必须带房间口令，并且拒绝指定任意文件路径。
+GitHub 写入密钥和牌友登录密码只放在 Cloudflare Worker 的 secret 里，不写进网页，也不写进仓库。写接口和读完整账本都要带有效登录，并且拒绝指定任意文件路径。
 
-开桌时生成房间口令，同桌页面可见。历史桌如果还没有口令哈希，第一次带口令写入会登记该桌口令。
+四位牌友：定定、夹子、小丽、小吴。未登录不能看完整牌局账本，也不能写云端。
 
 ### 需要的 secret / 变量
 
 | 名称 | 类型 | 作用 |
 | --- | --- | --- |
 | `GITHUB_TOKEN` | secret | Fine-grained token，仅 `Yvonnewll/gdy-poker`，Contents 读写 |
+| `PLAYER_PASSWORD` | secret | 四位牌友共用的登录密码 |
 | `GITHUB_OWNER` | var | 默认 `Yvonnewll` |
 | `GITHUB_REPO` | var | 默认 `gdy-poker` |
 | `GITHUB_BRANCH` | var | 默认 `main` |
@@ -30,6 +31,7 @@ Worker 已部署。如需重新发布，由仓库主人执行：
 ```sh
 cd worker
 npx wrangler secret put GITHUB_TOKEN
+npx wrangler secret put PLAYER_PASSWORD
 npx wrangler deploy
 ```
 
@@ -39,4 +41,5 @@ npx wrangler deploy
 
 ```sh
 node worker/merge.test.mjs
+node worker/handler.test.mjs
 ```

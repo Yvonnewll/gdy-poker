@@ -266,6 +266,44 @@ function emptyLedger() {
   };
 }
 
+function roomHasPlayer(room, name) {
+  name = canonicalName(name);
+  if (!room || !name) return false;
+  var member = CANON_MEMBERS[name];
+  return (room.players || []).some(function (p) {
+    if (canonicalName(p.name) === name) return true;
+    return !!(member && p.profileId === member.id);
+  });
+}
+
+function filterLedgerForPlayer(ledger, name) {
+  ledger = ledger && isLedgerShape(ledger) ? clone(ledger) : emptyLedger();
+  name = canonicalName(name);
+  var rooms = {};
+  var kept = {};
+  Object.keys(ledger.rooms || {}).forEach(function (code) {
+    var room = ledger.rooms[code];
+    if (!roomHasPlayer(room, name)) return;
+    rooms[code] = room;
+    kept[code] = 1;
+  });
+  var deleted = { rids: {}, rooms: {} };
+  var srcDel = ledger.deleted || {};
+  Object.keys(srcDel.rooms || {}).forEach(function (code) {
+    if (kept[code] || !(ledger.rooms || {})[code]) deleted.rooms[code] = srcDel.rooms[code];
+  });
+  Object.keys(srcDel.rids || {}).forEach(function (rid) {
+    var keep = false;
+    Object.keys(kept).forEach(function (code) {
+      if (String(rid).indexOf(code + '-') === 0) keep = true;
+    });
+    if (keep) deleted.rids[rid] = srcDel.rids[rid];
+  });
+  ledger.rooms = rooms;
+  ledger.deleted = deleted;
+  return ledger;
+}
+
 function looksLikeArbitraryWrite(body) {
   if (!body || typeof body !== 'object') return true;
   var banned = ['path', 'file', 'files', 'filename', 'repo', 'repository', 'contents', 'content', 'sha', 'branch', 'tree', 'commit'];
@@ -395,11 +433,96 @@ async function mergeAuthorizedWrite(remote, incoming, pins) {
   return { ok: true, ledger: remote, allowed: allowedCodes };
 }
 
+async function mergeLoggedInWrite(remote, incoming, playerName) {
+  if (!isLedgerShape(incoming)) {
+    return { ok: false, status: 400, error: '账本格式无效' };
+  }
+  playerName = canonicalName(playerName);
+  if (!CANON_MEMBERS[playerName]) {
+    return { ok: false, status: 403, error: '未登录或登录已失效' };
+  }
+  remote = remote && isLedgerShape(remote) ? clone(remote) : emptyLedger();
+  incoming = clone(incoming);
+
+  var allowed = {};
+  Object.keys(incoming.rooms || {}).forEach(function (code) {
+    var src = incoming.rooms[code];
+    var cur = (remote.rooms || {})[code];
+    if (cur) {
+      if (roomHasPlayer(cur, playerName)) allowed[code] = 1;
+    } else if (src && roomHasPlayer(src, playerName)) {
+      allowed[code] = 1;
+    }
+  });
+  Object.keys((incoming.deleted && incoming.deleted.rooms) || {}).forEach(function (code) {
+    var cur = (remote.rooms || {})[code];
+    if (cur && roomHasPlayer(cur, playerName)) allowed[code] = 1;
+    else if (!cur) allowed[code] = 1;
+  });
+
+  var allowedCodes = Object.keys(allowed);
+  var allowedRids = {};
+  allowedCodes.forEach(function (code) {
+    collectRids((remote.rooms || {})[code], code).forEach(function (rid) { allowedRids[rid] = 1; });
+    collectRids((incoming.rooms || {})[code], code).forEach(function (rid) { allowedRids[rid] = 1; });
+  });
+
+  var filteredDeleted = { rids: {}, rooms: {} };
+  var inDel = incoming.deleted || {};
+  Object.keys(inDel.rooms || {}).forEach(function (code) {
+    if (allowed[code]) filteredDeleted.rooms[code] = inDel.rooms[code];
+  });
+  Object.keys(inDel.rids || {}).forEach(function (rid) {
+    if (allowedRids[rid]) filteredDeleted.rids[rid] = inDel.rids[rid];
+  });
+
+  remote.deleted = mergeTombstones(remote.deleted || { rids: {}, rooms: {} }, filteredDeleted);
+  remote.roster = mergeRoster(remote.roster, incoming.roster);
+  remote.rooms = remote.rooms || {};
+
+  allowedCodes.forEach(function (code) {
+    var src = (incoming.rooms || {})[code];
+    if (!src || !src.code) return;
+    var delRoomAt = remote.deleted.rooms && remote.deleted.rooms[code];
+    if (delRoomAt && (src.createdAt || 0) <= delRoomAt) return;
+    src = clone(src);
+    src.rounds = (src.rounds || []).filter(function (rd) {
+      var rid = rd.rid || (code + '-' + rd.idx + '-' + (rd.at || 0));
+      return !(remote.deleted.rids && remote.deleted.rids[rid]);
+    });
+    (src.history || []).forEach(function (h) {
+      h.rounds = (h.rounds || []).filter(function (rd) {
+        var rid = rd.rid || (code + '-' + rd.idx + '-' + (rd.at || 0));
+        return !(remote.deleted.rids && remote.deleted.rids[rid]);
+      });
+    });
+    var cur = remote.rooms[code];
+    var next = !cur ? normalizeRoom(src) : mergeRoom(cur, src);
+    if (cur && cur.writePinHash) next.writePinHash = cur.writePinHash;
+    else delete next.writePinHash;
+    delete next.writePin;
+    remote.rooms[code] = next;
+  });
+
+  pruneRooms(remote.rooms, remote.deleted);
+
+  if (remote.merge == null && incoming.merge) remote.merge = incoming.merge;
+  remote.app = 'gdy-score';
+  remote.version = 2;
+  remote.exportedAt = new Date().toISOString();
+  return { ok: true, ledger: remote, allowed: allowedCodes, player: playerName };
+}
+
 export {
   looksLikeArbitraryWrite,
   isLedgerShape,
   mergeAuthorizedWrite,
+  mergeLoggedInWrite,
+  filterLedgerForPlayer,
+  roomHasPlayer,
   pinHash,
   emptyLedger,
-  normalizePin
+  normalizePin,
+  canonicalName,
+  CANON_MEMBERS
 };
