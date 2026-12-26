@@ -1,0 +1,5 @@
+{
+  "name": "gdy-ledger-worker",
+  "private": true,
+  "type": "module"
+}

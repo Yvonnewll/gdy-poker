@@ -962,6 +962,51 @@ function persistRoomIdentity(){
 }
 
 function roomKey(c){ return 'gdy_room_' + c; }
+var ROOM_PIN_KEY = 'gdy_room_pins_v1';
+function loadRoomPins(){
+  try{
+    var o = JSON.parse(LS.getItem(ROOM_PIN_KEY) || '{}');
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }catch(e){ return {}; }
+}
+function saveRoomPins(pins){
+  try{ LS.setItem(ROOM_PIN_KEY, JSON.stringify(pins || {})); }catch(e){}
+}
+function normalizeRoomPin(pin){ return String(pin || '').trim().toUpperCase(); }
+function loadRoomPin(code){
+  if(!code) return '';
+  return normalizeRoomPin(loadRoomPins()[code] || '');
+}
+function saveRoomPin(code, pin){
+  pin = normalizeRoomPin(pin);
+  if(!code || !pin) return;
+  var pins = loadRoomPins();
+  pins[code] = pin;
+  saveRoomPins(pins);
+}
+function newWritePin(){
+  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var out = '';
+  for(var i=0;i<6;i++) out += chars.charAt(Math.floor(Math.random()*chars.length));
+  return out;
+}
+function ensureRoomPin(room){
+  if(!room || !room.code) return '';
+  var pin = loadRoomPin(room.code);
+  if(pin) return pin;
+  if(room.writePinHash) return '';
+  pin = newWritePin();
+  saveRoomPin(room.code, pin);
+  return pin;
+}
+function collectRoomPins(){
+  var pins = loadRoomPins(), out = {};
+  Object.keys(pins).forEach(function(code){
+    var pin = normalizeRoomPin(pins[code]);
+    if(pin) out[code] = pin;
+  });
+  return out;
+}
 function normalizeRoom(r){
   if(!r) return null;
   repairRoom(r);
@@ -1336,16 +1381,19 @@ function createRoomWithPlayers(members, base, label){
     history: [],
     current: {idx:1, entries:{}, winnerId:null, bomb:'normal', bombCount:0}
   });
+  var pin = newWritePin();
+  saveRoomPin(code, pin);
   saveRoom(r, true);
   S.room = r; S.editId = players[0].id; S.view = 'room';
   LS.setItem('gdy_last', code);
   openChannel(code);
   resetDraft(); render();
-  toast('♠️ 牌桌 ' + code + ' 已就绪，祝各位手气长虹！');
+  toast('♠️ 牌桌 ' + code + ' 已就绪，口令 ' + pin + '，同桌可见');
 }
 function openExistingRoom(code){
   var r = loadRoom(code);
   if(!r){ toast('房间 ' + code + ' 不存在'); return; }
+  ensureRoomPin(r);
   S.room = r;
   var act = activePlayers(r);
   S.editId = (act[0] && act[0].id) || (r.players[0] && r.players[0].id) || null;
@@ -1357,6 +1405,8 @@ function openExistingRoom(code){
 function deleteSavedRoom(code, ev){
   if(ev) ev.stopPropagation();
   if(!confirm('确定删除本机房间 ' + code + ' 的全部记录？（建议先备份）')) return;
+  var doomed = loadRoom(code);
+  if(doomed) ensureRoomPin(doomed);
   markDeletedRoom(code);
   LS.removeItem(roomKey(code));
   if(LS.getItem('gdy_last') === code) LS.removeItem('gdy_last');
@@ -1991,6 +2041,7 @@ function ensureRecentRoom(){
     r = list[0] || null;
   }
   if(r){
+    ensureRoomPin(r);
     S.room = r;
     var act = activePlayers(r);
     S.editId = (act[0] && act[0].id) || (r.players[0] && r.players[0].id) || null;
@@ -2298,6 +2349,7 @@ function vRoom(){
   +   '<div class="metric"><i>总流水</i><b>'+fmtMoney(st.pot, r)+'</b></div>'
   +   '<div class="metric"><i>底分 / 张</i><b>'+r.base+'</b></div>'
   + '</div>'
+  + roomPinHint(r)
   + (topWinner
       ? '<div class="winner-banner" style="margin-top:12px;margin-bottom:0">'
         + avatarHtml(topWinner.avatar, 'lg', 'gold-ring')
@@ -2315,6 +2367,24 @@ function vRoom(){
   + (r.rounds.length ? '<div class="sec">最近战况 <span class="sub-act" onclick="go(\'stats\')">全部明细 ›</span></div><div class="card">' + recentTable(4) + '</div>' : '');
 }
 
+function roomPinHint(r){
+  if(!r) return '';
+  var pin = loadRoomPin(r.code) || ensureRoomPin(r);
+  if(pin){
+    return '<div class="hint">桌号 '+esc(r.code)+' · 写入口令 <b>'+esc(pin)+'</b>，同桌可见，写云端时自动带上。</div>';
+  }
+  return '<div class="hint">桌号 '+esc(r.code)+' · 这桌已有云端口令。<span class="sub-act" onclick="askRoomPin()">输入同桌口令</span></div>';
+}
+function askRoomPin(){
+  var r = S.room;
+  if(!r){ toast('先打开一桌牌'); return; }
+  var pin = normalizeRoomPin(prompt('输入同桌口令，才能把这桌写到云端') || '');
+  if(!pin){ toast('未输入口令，这桌修改先留在本机'); return; }
+  saveRoomPin(r.code, pin);
+  toast('已记下这桌口令');
+  scheduleLedgerSync();
+  render();
+}
 function recentTable(n){
   var r = S.room, rs = r.rounds.slice(-n).reverse();
   var head = '<thead><tr><th style="width:40px">局</th><th>大赢家</th><th class="c" style="width:86px">牌型</th><th class="num" style="width:62px">盘口</th></tr></thead>';
@@ -3032,6 +3102,7 @@ function mInvite(){
   return '<div class="modal" onclick="event.stopPropagation()">'
   + '<div class="mh">👥 邀请牌友入座（'+r.players.length+'/6）<span class="x" onclick="closeModal()">×</span></div>'
   + '<div class="mb">'
+  +   roomPinHint(r)
   +   '<div class="group-tabs">'+gtabs+'</div>'
   +   (mlist ? '<div class="roster-grid">'+mlist+'</div>' : '<div class="hint">该群暂无成员</div>')
   +   '<div style="margin-top:10px"><button class="btn ghost sm" onclick="inviteGroupToRoom(\''+curGrp.id+'\')">⚡ 一键邀请「'+esc(curGrp.name)+'」全员</button></div>'
@@ -3714,6 +3785,8 @@ function mergeRoom(cur, src){
     if(src.maxMult != null) cur.maxMult = src.maxMult;
     if(src.day) cur.day = src.day;
   } else if(src.day && !cur.day) cur.day = src.day;
+  if(!cur.writePinHash && src.writePinHash) cur.writePinHash = src.writePinHash;
+  delete cur.writePin;
   return normalizeRoom(cur);
 }
 function doImport(text, opts){
@@ -3983,6 +4056,7 @@ function vMine(){
 function openRoomStats(code){
   var r = loadRoom(code);
   if(!r){ toast('没有找到这场牌局'); return; }
+  ensureRoomPin(r);
   S.room = r;
   var act = activePlayers(r);
   S.editId = (act[0] && act[0].id) || (r.players[0] && r.players[0].id) || null;
@@ -4021,16 +4095,15 @@ function vMySettings(){
     + settingLine('历史归档', r ? (r.history.length + ' 条') : '未开桌', "openSetting('history')")
     + settingLine('归档重置今日', r ? (r.rounds.length + ' 局') : '未开桌', "openSetting('reset')")
     + settingLine('返回首页', r ? (r.name || '当前牌桌') : '未开桌', "openSetting('leave')");
-  var syncTxt = !loadSyncToken()
-    ? '未填写'
+  var syncTxt = !ledgerWorkerUrl()
+    ? '尚未配置写入地址'
     : (S.syncStatus === 'syncing' ? '同步中…'
-      : (S.syncStatus === 'error' ? '上次失败'
-        : (S.syncLastAt ? ('已同步 ' + hhmm(S.syncLastAt)) : '已填写')));
+      : (S.syncStatus === 'error' ? '上次失败，只留在本机'
+        : (S.syncLastAt ? ('已同步 ' + hhmm(S.syncLastAt)) : '保存后自动上云')));
   var sysRows = ''
     + settingLine('音效彩蛋', FX.muted ? '关' : '开', "openSetting('sound')")
     + settingLine('备份与恢复', '导出或导入', "openSetting('backup')")
-    + settingLine('写回线上', syncTxt, "openSetting('syncToken')")
-    + (loadSyncToken() ? settingLine('立即写回线上', S.syncStatus==='syncing'?'进行中':'点此推送', "pushLedger()") : '')
+    + settingLine('云端账本', syncTxt, "pushLedger()")
     + settingLine('拉取最新账本', S.histState==='ready'?'从线上刷新':'读取中', "refreshPublishedLedger(true)");
   var aiRows = ''
     + settingLine('启用 AI 锐评', ai.on ? '开' : '关', "openSetting('aiOn')")
@@ -4096,10 +4169,6 @@ function mSetting(){
     title = '本地代理';
     field = '<div class="sw-row"><div><div class="sw-t">走本地代理</div><div class="sw-d">隐藏 Key，并绕过浏览器跨域限制</div></div>'
       + '<label class="sw"><input id="set-ai-proxy" type="checkbox" '+(ai.proxy?'checked':'')+'><span></span></label></div>';
-  } else if(key === 'syncToken'){
-    title = '写回线上';
-    field = '<div class="hint" style="margin-top:0">记分、改名会写进大家打开的那份账本。令牌只留在这台手机，不要发到微信群。GitHub 里建一个只含 gdy-poker、Contents 为读写的 Fine-grained token，粘贴到下面。</div>'
-      + '<div class="field"><label>GitHub 令牌</label><input id="set-sync-token" type="password" autocomplete="off" placeholder="github_pat_..." value="'+esc(loadSyncToken())+'"></div>';
   }
   return '<div class="modal" onclick="event.stopPropagation()">'
     + '<div class="mh">'+esc(title)+'<span class="x" onclick="closeModal()">×</span></div>'
@@ -4134,13 +4203,6 @@ function saveSetting(){
     if(key === 'aiKey') cfg.key = (document.getElementById('set-ai-key').value || '').trim();
     if(key === 'aiModel') cfg.model = (document.getElementById('set-ai-model').value || '').trim() || cfg.model;
     saveAI(cfg);
-  } else if(key === 'syncToken'){
-    saveSyncToken((document.getElementById('set-sync-token').value || '').trim());
-    closeModal();
-    render();
-    if(loadSyncToken()) pushLedger();
-    else toast('已停止写回。这台手机的修改只留在本地');
-    return;
   }
   closeModal();
   toast('已保存');
@@ -4151,15 +4213,14 @@ var ledgerTimer = null;
 var ledgerBusy = false;
 var ledgerAgain = false;
 var ledgerPushedAt = 0;
-var LEDGER_REPO = 'Yvonnewll/gdy-poker';
+var ledgerWarnedLocal = false;
 var LEDGER_PATH = 'data/history.json';
-function loadSyncToken(){ return (LS.getItem('gdy_sync_token') || '').trim(); }
-function saveSyncToken(token){
-  if(token) LS.setItem('gdy_sync_token', token);
-  else LS.removeItem('gdy_sync_token');
+/* Cloudflare Worker 写入地址。留空则只写本机。 */
+var LEDGER_WORKER_URL = 'https://gdy-ledger.yvonne2336.workers.dev';
+function ledgerWorkerUrl(){
+  return String(LEDGER_WORKER_URL || '').replace(/\/+$/, '');
 }
 function scheduleLedgerSync(){
-  if(!loadSyncToken()) return;
   if(!S || S.histState !== 'ready'){
     if(S) S.ledgerAfterReady = true;
     return;
@@ -4187,6 +4248,7 @@ function buildPublishedHistory(){
     /* 不把未录入完成的半成品草稿推到线上，避免他人打开看到“已暂存 1/4 人” */
     rm.current = {idx: maxIdx + 1, entries:{}, winnerId:null, bomb:'normal', bombCount:0};
     rm.aiCache = null;
+    delete rm.writePin;
     cleanRooms[code] = rm;
   });
   return {
@@ -4203,42 +4265,17 @@ function buildPublishedHistory(){
     rooms: cleanRooms
   };
 }
-function utf8ToB64(str){
-  var bytes = new TextEncoder().encode(str);
-  var bin = '';
-  for(var i = 0; i < bytes.length; i += 0x8000){
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(bin);
-}
-function b64ToUtf8(b64){
-  var bin = atob(String(b64 || '').replace(/\s/g, ''));
-  var bytes = new Uint8Array(bin.length);
-  for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
-function ledgerHeaders(token){
-  return {
-    Authorization:'Bearer ' + token,
-    Accept:'application/vnd.github+json',
-    'Content-Type':'application/json',
-    'X-GitHub-Api-Version':'2022-11-28'
-  };
-}
-function ledgerErrorText(status){
-  if(status === 401) return '令牌无效或已过期，写回失败';
-  if(status === 403) return '令牌没有 gdy-poker 的写入权限';
-  if(status === 404) return '没有找到线上账本';
+function ledgerErrorText(status, fallback){
+  if(fallback) return fallback;
+  if(status === 403) return '房间口令不对，这次修改只留在本机';
+  if(status === 404) return '没有找到线上账本，这次修改只留在本机';
   return '写回失败，这次修改只留在本机';
 }
 function pushLedger(){
-  var token = loadSyncToken();
-  if(!token) return;
   if(S.histState !== 'ready'){ S.ledgerAfterReady = true; return; }
   if(ledgerBusy){ ledgerAgain = true; return; }
-  ledgerBusy = true;
-  S.syncStatus = 'syncing'; S.syncMsg = '正在写回线上…';
-  var url = 'https://api.github.com/repos/' + LEDGER_REPO + '/contents/' + LEDGER_PATH;
+  var worker = ledgerWorkerUrl();
+  var pins = collectRoomPins();
   function finish(ok, msg){
     ledgerBusy = false;
     S.syncStatus = ok ? 'ok' : 'error';
@@ -4254,53 +4291,41 @@ function pushLedger(){
       scheduleLedgerSync();
     }
   }
-  function mergeRemote(remote){
-    if(!remote || !remote.content) return;
-    try{
-      var remoteData = JSON.parse(b64ToUtf8(remote.content));
-      if(remoteData && remoteData.merge) ledgerMeta = remoteData.merge;
-      doImport(remoteData, {quiet:true});
+  if(!worker){
+    ledgerBusy = true;
+    finish(false, ledgerWarnedLocal ? '' : '尚未配置云端写入，这次修改只留在本机');
+    ledgerWarnedLocal = true;
+    return;
+  }
+  if(!Object.keys(pins).length){
+    ledgerBusy = true;
+    finish(false, '没有房间口令，这次修改只留在本机');
+    return;
+  }
+  ledgerBusy = true;
+  S.syncStatus = 'syncing'; S.syncMsg = '正在写回线上…';
+  fetch(worker, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({pins: pins, ledger: buildPublishedHistory()})
+  }).then(function(res){
+    return res.json().then(function(data){ return {res:res, data:data}; }, function(){ return {res:res, data:null}; });
+  }).then(function(pack){
+    if(!pack.res.ok || !pack.data || !pack.data.ok){
+      var err = new Error(String(pack.res.status));
+      err.detail = pack.data && pack.data.error;
+      throw err;
+    }
+    if(pack.data.ledger){
+      if(pack.data.ledger.merge) ledgerMeta = pack.data.ledger.merge;
+      doImport(pack.data.ledger, {quiet:true});
       if(S.room){ var fresh = loadRoom(S.room.code); if(fresh) S.room = fresh; }
-    }catch(e){}
-  }
-  function putWithSha(sha, attempt){
-    /* 紧凑 JSON 序列化，比带缩进节省 60%+ 体积，避免长期使用触发 GitHub 1MB API 限制 */
-    var content = utf8ToB64(JSON.stringify(buildPublishedHistory()));
-    return fetch(url, {
-      method:'PUT',
-      headers: ledgerHeaders(token),
-      body: JSON.stringify({
-        message:'记分：更新牌局账本',
-        content: content,
-        sha: sha,
-        branch:'main'
-      })
-    }).then(function(res){
-      if(res.status === 409 && attempt < 2){
-        return fetch(url + '?ref=main', {headers: ledgerHeaders(token)})
-          .then(function(getRes){ if(!getRes.ok) throw new Error(String(getRes.status)); return getRes.json(); })
-          .then(function(remote){
-            mergeRemote(remote);
-            render();
-            return putWithSha(remote.sha, attempt + 1);
-          });
-      }
-      if(!res.ok) throw new Error(String(res.status));
-      return res.json();
-    });
-  }
-  fetch(url + '?ref=main', {headers: ledgerHeaders(token)})
-    .then(function(res){ if(!res.ok) throw new Error(String(res.status)); return res.json(); })
-    .then(function(remote){
-      /* 首次 PUT 前即先合并远端，避免多手机轮流记账互相覆盖 */
-      mergeRemote(remote);
-      return putWithSha(remote.sha, 0);
-    })
-    .then(function(){ finish(true, '已写回线上（约 30~60 秒后全员可见）'); })
-    .catch(function(err){
-      var status = parseInt(err && err.message, 10);
-      finish(false, ledgerErrorText(status));
-    });
+    }
+    finish(true);
+  }).catch(function(err){
+    var status = parseInt(err && err.message, 10);
+    finish(false, ledgerErrorText(status, err && err.detail ? (err.detail + '，这次修改只留在本机') : ''));
+  });
 }
 function refreshPublishedLedger(manual){
   if(S.histState !== 'ready' || ledgerBusy) return;
@@ -4333,7 +4358,7 @@ function loadPublishedHistory(){
         S.view = S.room ? 'room' : 'lobby';
       }
       render();
-      if(S.ledgerAfterReady && loadSyncToken()){
+      if(S.ledgerAfterReady){
         S.ledgerAfterReady = false;
         scheduleLedgerSync();
       }
