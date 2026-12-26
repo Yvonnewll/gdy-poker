@@ -621,6 +621,14 @@ input.rem{-moz-appearance:textfield;appearance:textfield}
 @media (prefers-reduced-motion: reduce){
   .shake,.particle,.thumbs,.confetti{animation:none!important}
 }
+.login-box{padding:8px 2px 18px}
+.login-names{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 14px}
+.login-name{
+  border:1px solid var(--line-strong);background:#fff;border-radius:12px;
+  padding:12px 8px;text-align:center;cursor:pointer;font-weight:800;font-size:15px;color:var(--t1);
+}
+.login-name.on{border-color:var(--primary);background:#EAF4EE;box-shadow:0 0 0 3px rgba(24,91,64,.12)}
+.login-err{color:#B42318;font-size:13px;font-weight:700;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -962,50 +970,54 @@ function persistRoomIdentity(){
 }
 
 function roomKey(c){ return 'gdy_room_' + c; }
-var ROOM_PIN_KEY = 'gdy_room_pins_v1';
-function loadRoomPins(){
+var LOGIN_KEY = 'gdy_login_v1';
+var LOGIN_PLAYERS = [
+  {id:'mem_dingding', name:'定定', avatar:'lion'},
+  {id:'mem_jiazi', name:'夹子', avatar:'panda'},
+  {id:'mem_xiaoli', name:'小丽', avatar:'hedgehog'},
+  {id:'mem_xiaowu', name:'小吴', avatar:'penguin'}
+];
+function isLoginPlayer(name){
+  name = canonicalName(name);
+  for(var i=0;i<LOGIN_PLAYERS.length;i++) if(LOGIN_PLAYERS[i].name === name) return true;
+  return false;
+}
+function loadLogin(){
   try{
-    var o = JSON.parse(LS.getItem(ROOM_PIN_KEY) || '{}');
-    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
-  }catch(e){ return {}; }
+    var o = JSON.parse(LS.getItem(LOGIN_KEY) || 'null');
+    if(o && o.name && o.token && isLoginPlayer(o.name)) return {name: canonicalName(o.name), token: String(o.token)};
+  }catch(e){}
+  return null;
 }
-function saveRoomPins(pins){
-  try{ LS.setItem(ROOM_PIN_KEY, JSON.stringify(pins || {})); }catch(e){}
+function saveLogin(name, token){
+  try{ LS.setItem(LOGIN_KEY, JSON.stringify({name: canonicalName(name), token: String(token || '')})); }catch(e){}
 }
-function normalizeRoomPin(pin){ return String(pin || '').trim().toUpperCase(); }
-function loadRoomPin(code){
-  if(!code) return '';
-  return normalizeRoomPin(loadRoomPins()[code] || '');
+function clearLoginStore(){
+  try{ LS.removeItem(LOGIN_KEY); }catch(e){}
 }
-function saveRoomPin(code, pin){
-  pin = normalizeRoomPin(pin);
-  if(!code || !pin) return;
-  var pins = loadRoomPins();
-  pins[code] = pin;
-  saveRoomPins(pins);
+function isLoggedIn(){ return !!loadLogin(); }
+function loginAuthHeaders(extra){
+  var s = loadLogin();
+  var h = extra ? Object.assign({}, extra) : {};
+  if(s && s.token) h.Authorization = 'Bearer ' + s.token;
+  return h;
 }
-function newWritePin(){
-  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  var out = '';
-  for(var i=0;i<6;i++) out += chars.charAt(Math.floor(Math.random()*chars.length));
-  return out;
+function applyLoginIdentity(name){
+  name = canonicalName(name);
+  var m = null;
+  for(var i=0;i<LOGIN_PLAYERS.length;i++) if(LOGIN_PLAYERS[i].name === name) m = LOGIN_PLAYERS[i];
+  S.who = name;
+  S.whoId = m ? m.id : '';
+  try{
+    if(S.whoId) LS.setItem('gdy_who_id', S.whoId);
+    if(name) LS.setItem('gdy_who', name);
+  }catch(e){}
 }
-function ensureRoomPin(room){
-  if(!room || !room.code) return '';
-  var pin = loadRoomPin(room.code);
-  if(pin) return pin;
-  if(room.writePinHash) return '';
-  pin = newWritePin();
-  saveRoomPin(room.code, pin);
-  return pin;
-}
-function collectRoomPins(){
-  var pins = loadRoomPins(), out = {};
-  Object.keys(pins).forEach(function(code){
-    var pin = normalizeRoomPin(pins[code]);
-    if(pin) out[code] = pin;
-  });
-  return out;
+function loginPlayerMember(){
+  var s = loadLogin();
+  if(!s) return null;
+  for(var i=0;i<LOGIN_PLAYERS.length;i++) if(LOGIN_PLAYERS[i].name === s.name) return LOGIN_PLAYERS[i];
+  return {id:'', name:s.name, avatar:'spade-ace'};
 }
 function normalizeRoom(r){
   if(!r) return null;
@@ -1130,6 +1142,30 @@ function allRooms(){
   }
   return out;
 }
+function roomHasLoginPlayer(rm){
+  var s = loadLogin();
+  if(!s || !rm) return false;
+  var me = {id: (CANON_MEMBERS[s.name] && CANON_MEMBERS[s.name].id) || '', name: s.name};
+  return (rm.players || []).some(function(p){ return samePerson(p, me); });
+}
+function visibleRooms(){
+  var rooms = allRooms(), out = {};
+  if(!isLoggedIn()) return out;
+  Object.keys(rooms).forEach(function(code){
+    if(roomHasLoginPlayer(rooms[code])) out[code] = rooms[code];
+  });
+  return out;
+}
+function pruneRoomsNotMine(){
+  if(!isLoggedIn()) return;
+  var rooms = allRooms();
+  Object.keys(rooms).forEach(function(code){
+    if(roomHasLoginPlayer(rooms[code])) return;
+    LS.removeItem(roomKey(code));
+    if(LS.getItem('gdy_last') === code) LS.removeItem('gdy_last');
+    if(S.room && S.room.code === code) S.room = null;
+  });
+}
 
 /* ---------- 应用状态 ---------- */
 var S = {
@@ -1138,7 +1174,10 @@ var S = {
   bootTable:true,
   who:(function(){ try{ return canonicalName(LS.getItem('gdy_who') || ''); }catch(e){ return ''; } })(),
   whoId:(function(){ try{ return LS.getItem('gdy_who_id') || ''; }catch(e){ return ''; } })(),
-  histState:'loading',
+  histState:'idle',
+  loginName:'定定',
+  loginBusy:false,
+  loginError:'',
   lobbyHistOpen:false,
   lobbyName:'',
   posterUrl:'',
@@ -1381,19 +1420,31 @@ function createRoomWithPlayers(members, base, label){
     history: [],
     current: {idx:1, entries:{}, winnerId:null, bomb:'normal', bombCount:0}
   });
-  var pin = newWritePin();
-  saveRoomPin(code, pin);
+  var me = loginPlayerMember();
+  if(me && !players.some(function(p){ return samePerson(p, me); })){
+    players.unshift({
+      id: uid(),
+      profileId: me.id || null,
+      name: me.name,
+      avatar: me.avatar || 'spade-ace',
+      active: true,
+      device: deviceId(),
+      seen: Date.now()
+    });
+    r.players = players;
+  }
   saveRoom(r, true);
   S.room = r; S.editId = players[0].id; S.view = 'room';
   LS.setItem('gdy_last', code);
   openChannel(code);
   resetDraft(); render();
-  toast('♠️ 牌桌 ' + code + ' 已就绪，口令 ' + pin + '，同桌可见');
+  toast('♠️ 牌桌 ' + code + ' 已就绪');
 }
 function openExistingRoom(code){
+  if(!isLoggedIn()){ toast('请先登录'); return; }
   var r = loadRoom(code);
   if(!r){ toast('房间 ' + code + ' 不存在'); return; }
-  ensureRoomPin(r);
+  if(!roomHasLoginPlayer(r)){ toast('只能打开自己参与过的牌局'); return; }
   S.room = r;
   var act = activePlayers(r);
   S.editId = (act[0] && act[0].id) || (r.players[0] && r.players[0].id) || null;
@@ -1406,7 +1457,7 @@ function deleteSavedRoom(code, ev){
   if(ev) ev.stopPropagation();
   if(!confirm('确定删除本机房间 ' + code + ' 的全部记录？（建议先备份）')) return;
   var doomed = loadRoom(code);
-  if(doomed) ensureRoomPin(doomed);
+  if(doomed && !roomHasLoginPlayer(doomed)){ toast('只能删除自己参与过的牌局'); return; }
   markDeletedRoom(code);
   LS.removeItem(roomKey(code));
   if(LS.getItem('gdy_last') === code) LS.removeItem('gdy_last');
@@ -1596,7 +1647,7 @@ function remapRoundToSquad(rd, idMap){
 function squadAllTimeStats(){
   var cur = S.room;
   if(!cur) return null;
-  var roomsMap = allRooms();
+  var roomsMap = visibleRooms();
   roomsMap[cur.code] = cur; // 确保使用内存中最新状态
 
   var sessions = [];
@@ -1929,6 +1980,15 @@ var BUBS = ['b-o','b-g','b-p','b-b'];
 
 function render(){
   var r = S.room;
+  if(!isLoggedIn()){
+    document.getElementById('topbar').innerHTML = '<div class="logo"><span class="suit-dot">♠</span> 干瞪眼牌局俱乐部</div><div class="rc">登录</div>';
+    document.getElementById('main').innerHTML = vLogin();
+    var loginTabs = document.getElementById('tabbar');
+    loginTabs.style.display = 'none';
+    loginTabs.innerHTML = '';
+    var oldLoginOv = document.getElementById('ov'); if(oldLoginOv) oldLoginOv.remove();
+    return;
+  }
   /* 1. 顶栏 */
   var tb = '';
   if(S.view === 'mine' && S.minePage === 'settings'){
@@ -1937,7 +1997,7 @@ function render(){
   } else if(S.view === 'mine' || S.view === 'groups'){
     var meBar = currentWho();
     tb = '<div class="logo"><span class="suit-dot">♠</span> 我的</div>'
-       + '<div class="rc">'+(meBar ? esc(meBar.name) : '选默认角色')+'</div>';
+       + '<div class="rc">'+(meBar ? esc(meBar.name) : '')+'</div>';
   } else if(S.view === 'lobby'){
     tb = '<div class="logo"><span class="suit-dot">♠</span> 干瞪眼牌局俱乐部</div>'
        + '<div class="rc">'+(r ? '<span style="cursor:pointer;color:var(--gold-bright)" onclick="go(\'room\')">返回牌桌 ›</span>' : '离线即开')+'</div>';
@@ -2032,16 +2092,18 @@ function roomRecency(rm){
   return parsed || rm.updatedAt || rm.createdAt || 0;
 }
 function ensureRecentRoom(){
-  if(S.room) return S.room;
+  if(!isLoggedIn()) return null;
+  if(S.room && roomHasLoginPlayer(S.room)) return S.room;
+  S.room = null;
   var last = LS.getItem('gdy_last');
   var r = last ? loadRoom(last) : null;
+  if(r && !roomHasLoginPlayer(r)) r = null;
   if(!r){
-    var map = allRooms(), list = Object.keys(map).map(function(k){ return map[k]; })
+    var map = visibleRooms(), list = Object.keys(map).map(function(k){ return map[k]; })
       .sort(function(a,b){ return roomRecency(b) - roomRecency(a); });
     r = list[0] || null;
   }
   if(r){
-    ensureRoomPin(r);
     S.room = r;
     var act = activePlayers(r);
     S.editId = (act[0] && act[0].id) || (r.players[0] && r.players[0].id) || null;
@@ -2070,8 +2132,82 @@ function closeModal(){ S.modal = null; S.modalPayload = null; render(); }
 function maskClose(e){ if(e.target.classList.contains('mask')) closeModal(); }
 
 /* ---------- 1. 大厅：快速选牌友开桌 + 历史牌桌 ---------- */
+function vLogin(){
+  var names = LOGIN_PLAYERS.map(function(p){
+    var on = S.loginName === p.name;
+    return '<div class="login-name'+(on?' on':'')+'" onclick="pickLoginName(\''+p.name+'\')">'+esc(p.name)+'</div>';
+  }).join('');
+  return '<div class="poker-hero"><h1>干瞪眼牌局俱乐部</h1><p>选自己的名字，填密码后进入</p></div>'
+    + '<div class="card login-box" style="padding:16px 14px 18px">'
+    +   '<div class="sec dark" style="margin-top:0">牌友名字</div>'
+    +   '<div class="login-names">'+names+'</div>'
+    +   '<div class="field"><label>密码</label><input id="login-pass" type="password" autocomplete="current-password" placeholder="请输入密码" onkeydown="if(event.key===\'Enter\')doLogin()"></div>'
+    +   (S.loginError ? '<div class="login-err">'+esc(S.loginError)+'</div>' : '')
+    +   '<button class="btn" style="margin-top:12px" onclick="doLogin()"'+(S.loginBusy?' disabled':'')+'>'+(S.loginBusy?'正在登录…':'进入牌局')+'</button>'
+    + '</div>'
+    + '<div class="hint">登录态留在这台手机。换浏览器需要重新登录。未登录不能看完整账本。</div>';
+}
+function pickLoginName(name){
+  S.loginName = canonicalName(name);
+  S.loginError = '';
+  render();
+}
+function doLogin(){
+  if(S.loginBusy) return;
+  var passEl = document.getElementById('login-pass');
+  var password = passEl ? String(passEl.value || '') : '';
+  var name = canonicalName(S.loginName || '');
+  if(!isLoginPlayer(name)){ S.loginError = '请选择牌友名字'; render(); return; }
+  if(!password){ S.loginError = '请填写密码'; render(); return; }
+  var worker = ledgerWorkerUrl();
+  if(!worker){ S.loginError = '登录服务未配置'; render(); return; }
+  S.loginBusy = true;
+  S.loginError = '';
+  render();
+  fetch(worker + '/login', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name:name, password:password})
+  }).then(function(res){
+    return res.json().then(function(data){ return {res:res, data:data}; }, function(){ return {res:res, data:null}; });
+  }).then(function(pack){
+    S.loginBusy = false;
+    if(!pack.res.ok || !pack.data || !pack.data.ok || !pack.data.token){
+      S.loginError = (pack.data && pack.data.error) || '登录失败，请稍后重试';
+      render();
+      return;
+    }
+    saveLogin(pack.data.name || name, pack.data.token);
+    applyLoginIdentity(pack.data.name || name);
+    S.loginError = '';
+    S.bootTable = true;
+    S.histState = 'loading';
+    pruneRoomsNotMine();
+    ensureRecentRoom();
+    S.view = S.room ? 'room' : 'lobby';
+    render();
+    loadPublishedHistory();
+  }).catch(function(){
+    S.loginBusy = false;
+    S.loginError = '登录失败，请检查网络后重试';
+    render();
+  });
+}
+function logout(){
+  clearLoginStore();
+  S.room = null;
+  S.modal = null;
+  S.minePage = 'home';
+  S.view = 'login';
+  S.histState = 'idle';
+  S.loginBusy = false;
+  S.loginError = '';
+  if(chan){ try{ chan.close(); }catch(e){} chan = null; }
+  render();
+  toast('已退出登录');
+}
 function vLobby(){
-  var roomsMap = allRooms();
+  var roomsMap = visibleRooms();
   var roomList = Object.keys(roomsMap).map(function(k){ return roomsMap[k]; })
     .sort(function(a,b){ return roomRecency(b) - roomRecency(a); });
 
@@ -2195,10 +2331,10 @@ function vGroups(me){
     var mrows = g.members.length
       ? g.members.map(function(m){
           var isMe = me && me.id === m.id;
-          return '<div class="mline'+(isMe?' is-me':'')+'" style="padding:9px 12px;cursor:pointer" onclick="setWhoMember(\''+m.id+'\')">'
+          return '<div class="mline'+(isMe?' is-me':'')+'" style="padding:9px 12px">'
             + '<div class="p-inline">'+avatarHtml(m.avatar,'sm', isMe?'gold-ring':'')
-            +   '<div><div class="pname" style="font-size:14px">'+esc(m.name)+(isMe?'<span class="me-badge">默认</span>':'')+'</div>'
-            +   '<div style="font-size:11px;color:var(--t3)">'+esc(avatarObj(m.avatar).name)+(isMe?' · 这台手机的默认角色':'')+'</div></div>'
+            +   '<div><div class="pname" style="font-size:14px">'+esc(m.name)+(isMe?'<span class="me-badge">我</span>':'')+'</div>'
+            +   '<div style="font-size:11px;color:var(--t3)">'+esc(avatarObj(m.avatar).name)+(isMe?' · 当前登录':'')+'</div></div>'
             + '</div>'
             + '<div style="display:flex;gap:6px">'
             +   '<button class="btn ghost xs" onclick="event.stopPropagation();openMemberModal(\''+g.id+'\',\''+m.id+'\')">改</button>'
@@ -2349,7 +2485,6 @@ function vRoom(){
   +   '<div class="metric"><i>总流水</i><b>'+fmtMoney(st.pot, r)+'</b></div>'
   +   '<div class="metric"><i>底分 / 张</i><b>'+r.base+'</b></div>'
   + '</div>'
-  + roomPinHint(r)
   + (topWinner
       ? '<div class="winner-banner" style="margin-top:12px;margin-bottom:0">'
         + avatarHtml(topWinner.avatar, 'lg', 'gold-ring')
@@ -2367,24 +2502,6 @@ function vRoom(){
   + (r.rounds.length ? '<div class="sec">最近战况 <span class="sub-act" onclick="go(\'stats\')">全部明细 ›</span></div><div class="card">' + recentTable(4) + '</div>' : '');
 }
 
-function roomPinHint(r){
-  if(!r) return '';
-  var pin = loadRoomPin(r.code) || ensureRoomPin(r);
-  if(pin){
-    return '<div class="hint">桌号 '+esc(r.code)+' · 写入口令 <b>'+esc(pin)+'</b>，同桌可见，写云端时自动带上。</div>';
-  }
-  return '<div class="hint">桌号 '+esc(r.code)+' · 这桌已有云端口令。<span class="sub-act" onclick="askRoomPin()">输入同桌口令</span></div>';
-}
-function askRoomPin(){
-  var r = S.room;
-  if(!r){ toast('先打开一桌牌'); return; }
-  var pin = normalizeRoomPin(prompt('输入同桌口令，才能把这桌写到云端') || '');
-  if(!pin){ toast('未输入口令，这桌修改先留在本机'); return; }
-  saveRoomPin(r.code, pin);
-  toast('已记下这桌口令');
-  scheduleLedgerSync();
-  render();
-}
 function recentTable(n){
   var r = S.room, rs = r.rounds.slice(-n).reverse();
   var head = '<thead><tr><th style="width:40px">局</th><th>大赢家</th><th class="c" style="width:86px">牌型</th><th class="num" style="width:62px">盘口</th></tr></thead>';
@@ -3102,7 +3219,6 @@ function mInvite(){
   return '<div class="modal" onclick="event.stopPropagation()">'
   + '<div class="mh">👥 邀请牌友入座（'+r.players.length+'/6）<span class="x" onclick="closeModal()">×</span></div>'
   + '<div class="mb">'
-  +   roomPinHint(r)
   +   '<div class="group-tabs">'+gtabs+'</div>'
   +   (mlist ? '<div class="roster-grid">'+mlist+'</div>' : '<div class="hint">该群暂无成员</div>')
   +   '<div style="margin-top:10px"><button class="btn ghost sm" onclick="inviteGroupToRoom(\''+curGrp.id+'\')">⚡ 一键邀请「'+esc(curGrp.name)+'」全员</button></div>'
@@ -3689,7 +3805,7 @@ function buildBackup(){
   return {
     app:'gdy-score', version:2, exportedAt:new Date().toISOString(),
     roster: S.roster,
-    rooms: allRooms(),
+    rooms: visibleRooms(),
     ai: (function(){ try{ return JSON.parse(LS.getItem('gdy_ai')||'null'); }catch(e){ return null; } })(),
     mute: LS.getItem('gdy_mute'),
     last: LS.getItem('gdy_last')
@@ -3822,6 +3938,7 @@ function doImportBody(text, opts){
   var added = 0, merged = 0;
   codes.forEach(function(code){
     var src = rooms[code]; if(!src || !src.code) return;
+    if(isLoggedIn() && !roomHasLoginPlayer(src) && !(loadRoom(code) && roomHasLoginPlayer(loadRoom(code)))) return;
     var delRoomAt = tomb.rooms && tomb.rooms[code];
     if(delRoomAt && (src.createdAt || 0) <= delRoomAt) return;
     src = JSON.parse(JSON.stringify(src));
@@ -3840,6 +3957,7 @@ function doImportBody(text, opts){
     else { saveRoom(mergeRoom(cur, src), true, {noSync:true}); merged++; }
   });
   pruneByTombstones(tomb);
+  pruneRoomsNotMine();
   if(data.ai && !LS.getItem('gdy_ai')) LS.setItem('gdy_ai', JSON.stringify(data.ai));
   if(S.room && rooms[S.room.code]){ var f = loadRoom(S.room.code); if(f) S.room = f; }
   if(migrateRosterIdentity(S.roster)) saveRoster(S.roster);
@@ -3851,7 +3969,7 @@ function doImportBody(text, opts){
   return {added:added, merged:merged};
 }
 function mBackup(){
-  var codes = Object.keys(allRooms());
+  var codes = Object.keys(visibleRooms());
   return '<div class="modal" onclick="event.stopPropagation()">'
   + '<div class="mh">💾 数据备份与恢复<span class="x" onclick="closeModal()">×</span></div>'
   + '<div class="mb">'
@@ -3884,6 +4002,11 @@ function allMembers(){
   return out;
 }
 function currentWho(){
+  var login = loadLogin();
+  if(login){
+    var locked = viewerByName(login.name) || loginPlayerMember();
+    if(locked) return locked;
+  }
   var members = allMembers();
   var i;
   if(S.whoId){
@@ -3907,6 +4030,8 @@ function viewerByName(name){
   return null;
 }
 function setWhoMember(id){
+  var login = loadLogin();
+  if(login){ applyLoginIdentity(login.name); return; }
   var members = allMembers(), m = null;
   for(var i=0;i<members.length;i++) if(members[i].id === id) m = members[i];
   if(!m) return;
@@ -3956,7 +4081,7 @@ function myRecord(member){
   var empty = {viewer:member || null, sessions:[], sum:{sessions:0, played:0, wins:0, net:0, core:0, other:0}};
   if(!member) return empty;
   var sessions = [];
-  var rooms = allRooms();
+  var rooms = visibleRooms();
   Object.keys(rooms).forEach(function(code){
     var rm = rooms[code];
     var ids = [];
@@ -4012,7 +4137,7 @@ function vMine(){
   var head = '';
   var detail = '';
   if(!me){
-    head = '<div class="hint" style="margin-top:0">点一位牌友，设为这台手机的默认角色。下次打开微信，还是看这个人的牌局。</div>';
+    head = '<div class="hint" style="margin-top:0">请先登录后再看自己的牌局。</div>';
   } else {
     var rec = myRecord(me);
     var sum = rec.sum;
@@ -4038,7 +4163,7 @@ function vMine(){
     head = stateLine
       + '<div class="winner-banner" style="margin-bottom:12px">'
       +   avatarHtml(me.avatar, 'lg', 'gold-ring')
-      +   '<div style="flex:1"><div class="wb-tag">默认角色</div><div class="wb-name">'+esc(me.name)+'</div>'
+      +   '<div style="flex:1"><div class="wb-tag">当前登录</div><div class="wb-name">'+esc(me.name)+'</div>'
       +   '<div class="wb-sub">'+sum.sessions+' 场 · '+sum.played+' 局</div></div></div>'
       + '<div class="metrics metrics-5">'
       +   '<div class="metric"><i>参与场次</i><b>'+sum.sessions+'</b></div>'
@@ -4051,12 +4176,12 @@ function vMine(){
   }
   return head + detail + vGroups(me)
     + '<div class="sec">设置</div>'
-    + '<div class="card">' + settingLine('设置', '牌桌、音效、备份、AI', 'openMineSettings()') + '</div>';
+    + '<div class="card">' + settingLine('设置', '牌桌、音效、备份、AI', 'openMineSettings()') + settingLine('退出登录', me ? me.name : '', 'logout()') + '</div>';
 }
 function openRoomStats(code){
   var r = loadRoom(code);
   if(!r){ toast('没有找到这场牌局'); return; }
-  ensureRoomPin(r);
+  if(!roomHasLoginPlayer(r)){ toast('只能查看自己参与过的牌局'); return; }
   S.room = r;
   var act = activePlayers(r);
   S.editId = (act[0] && act[0].id) || (r.players[0] && r.players[0].id) || null;
@@ -4104,7 +4229,8 @@ function vMySettings(){
     + settingLine('音效彩蛋', FX.muted ? '关' : '开', "openSetting('sound')")
     + settingLine('备份与恢复', '导出或导入', "openSetting('backup')")
     + settingLine('云端账本', syncTxt, "pushLedger()")
-    + settingLine('拉取最新账本', S.histState==='ready'?'从线上刷新':'读取中', "refreshPublishedLedger(true)");
+    + settingLine('拉取最新账本', S.histState==='ready'?'从线上刷新':'读取中', "refreshPublishedLedger(true)")
+    + settingLine('退出登录', (loadLogin() && loadLogin().name) || '', "logout()");
   var aiRows = ''
     + settingLine('启用 AI 锐评', ai.on ? '开' : '关', "openSetting('aiOn')")
     + settingLine('接口地址', ai.base || '未填写', "openSetting('aiBase')")
@@ -4221,7 +4347,8 @@ function ledgerWorkerUrl(){
   return String(LEDGER_WORKER_URL || '').replace(/\/+$/, '');
 }
 function scheduleLedgerSync(){
-  if(!S || S.histState !== 'ready'){
+  if(!isLoggedIn()) return;
+  if(!S || (S.histState !== 'ready' && S.histState !== 'error')){
     if(S) S.ledgerAfterReady = true;
     return;
   }
@@ -4229,7 +4356,7 @@ function scheduleLedgerSync(){
   ledgerTimer = setTimeout(function(){ ledgerTimer = null; pushLedger(); }, 1800);
 }
 function ledgerFingerprint(){
-  var rooms = allRooms();
+  var rooms = visibleRooms();
   var tomb = loadTombstones();
   var rPart = Object.keys(rooms).sort().map(function(code){
     var r = rooms[code];
@@ -4241,7 +4368,7 @@ function ledgerFingerprint(){
   return rPart + '#' + tPart;
 }
 function buildPublishedHistory(){
-  var rawRooms = allRooms(), cleanRooms = {};
+  var rawRooms = visibleRooms(), cleanRooms = {};
   Object.keys(rawRooms).forEach(function(code){
     var rm = JSON.parse(JSON.stringify(rawRooms[code]));
     var maxIdx = (rm.rounds || []).reduce(function(m, x){ return Math.max(m, x.idx || 0); }, 0);
@@ -4267,15 +4394,33 @@ function buildPublishedHistory(){
 }
 function ledgerErrorText(status, fallback){
   if(fallback) return fallback;
-  if(status === 403) return '房间口令不对，这次修改只留在本机';
+  if(status === 401) return '登录已失效，请重新登录';
   if(status === 404) return '没有找到线上账本，这次修改只留在本机';
   return '写回失败，这次修改只留在本机';
 }
+function applyRemoteLedger(data){
+  if(data && data.merge) ledgerMeta = data.merge;
+  doImport(data, {quiet:true});
+  pruneRoomsNotMine();
+  if(S.room){
+    var fresh = loadRoom(S.room.code);
+    S.room = (fresh && roomHasLoginPlayer(fresh)) ? fresh : null;
+  }
+}
+function handleAuthFailure(status){
+  if(status !== 401) return false;
+  clearLoginStore();
+  S.room = null;
+  S.histState = 'idle';
+  S.loginError = '登录已失效，请重新登录';
+  render();
+  return true;
+}
 function pushLedger(){
-  if(S.histState !== 'ready'){ S.ledgerAfterReady = true; return; }
+  if(!isLoggedIn()) return;
+  if(S.histState !== 'ready' && S.histState !== 'error'){ S.ledgerAfterReady = true; return; }
   if(ledgerBusy){ ledgerAgain = true; return; }
   var worker = ledgerWorkerUrl();
-  var pins = collectRoomPins();
   function finish(ok, msg){
     ledgerBusy = false;
     S.syncStatus = ok ? 'ok' : 'error';
@@ -4297,30 +4442,25 @@ function pushLedger(){
     ledgerWarnedLocal = true;
     return;
   }
-  if(!Object.keys(pins).length){
-    ledgerBusy = true;
-    finish(false, '没有房间口令，这次修改只留在本机');
-    return;
-  }
   ledgerBusy = true;
   S.syncStatus = 'syncing'; S.syncMsg = '正在写回线上…';
-  fetch(worker, {
+  fetch(worker + '/ledger', {
     method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({pins: pins, ledger: buildPublishedHistory()})
+    headers: loginAuthHeaders({'Content-Type':'application/json'}),
+    body: JSON.stringify({ledger: buildPublishedHistory()})
   }).then(function(res){
     return res.json().then(function(data){ return {res:res, data:data}; }, function(){ return {res:res, data:null}; });
   }).then(function(pack){
+    if(handleAuthFailure(pack.res.status)){
+      ledgerBusy = false;
+      return;
+    }
     if(!pack.res.ok || !pack.data || !pack.data.ok){
       var err = new Error(String(pack.res.status));
       err.detail = pack.data && pack.data.error;
       throw err;
     }
-    if(pack.data.ledger){
-      if(pack.data.ledger.merge) ledgerMeta = pack.data.ledger.merge;
-      doImport(pack.data.ledger, {quiet:true});
-      if(S.room){ var fresh = loadRoom(S.room.code); if(fresh) S.room = fresh; }
-    }
+    if(pack.data.ledger) applyRemoteLedger(pack.data.ledger);
     finish(true);
   }).catch(function(err){
     var status = parseInt(err && err.message, 10);
@@ -4328,17 +4468,22 @@ function pushLedger(){
   });
 }
 function refreshPublishedLedger(manual){
-  if(S.histState !== 'ready' || ledgerBusy) return;
+  if(!isLoggedIn()) return;
+  if((S.histState !== 'ready' && S.histState !== 'error') || ledgerBusy) return;
   if(!manual && (S.view === 'entry' || S.modal)) return;
-  /* 刚写回线上 90 秒内跳过自动 CDN 轮询，防止 GitHub Pages 未构建完拉回旧账本 */
   if(!manual && ledgerPushedAt && (Date.now() - ledgerPushedAt < 90000)) return;
+  var worker = ledgerWorkerUrl();
+  if(!worker) return;
   var before = ledgerFingerprint();
-  fetch('data/history.json?t=' + Date.now(), {cache:'no-store'})
-    .then(function(res){ if(!res.ok) throw new Error('status'); return res.json(); })
-    .then(function(data){
-      if(data && data.merge) ledgerMeta = data.merge;
-      doImport(data, {quiet:true});
-      if(S.room){ var fresh = loadRoom(S.room.code); if(fresh) S.room = fresh; }
+  fetch(worker + '/ledger?t=' + Date.now(), {cache:'no-store', headers: loginAuthHeaders()})
+    .then(function(res){
+      return res.json().then(function(data){ return {res:res, data:data}; }, function(){ return {res:res, data:null}; });
+    })
+    .then(function(pack){
+      if(handleAuthFailure(pack.res.status)) return;
+      if(!pack.res.ok || !pack.data || !pack.data.ok || !pack.data.ledger) throw new Error('status');
+      applyRemoteLedger(pack.data.ledger);
+      S.histState = 'ready';
       var changed = ledgerFingerprint() !== before;
       if(manual) toast(changed ? '已同步到线上最新账本' : '当前已是最新账本');
       if((changed || manual) && S.view !== 'entry' && !S.modal) render();
@@ -4346,12 +4491,31 @@ function refreshPublishedLedger(manual){
     .catch(function(){ if(manual) toast('拉取线上账本失败，请稍后重试'); });
 }
 function loadPublishedHistory(){
+  if(!isLoggedIn()){
+    S.histState = 'idle';
+    render();
+    return;
+  }
+  var worker = ledgerWorkerUrl();
   S.histState = 'loading';
-  fetch('data/history.json?t=' + Date.now(), {cache:'no-store'})
-    .then(function(res){ if(!res.ok) throw new Error('status '+res.status); return res.json(); })
-    .then(function(data){
-      if(data && data.merge) ledgerMeta = data.merge;
-      doImport(data, {quiet:true});
+  if(!worker){
+    S.histState = 'error';
+    pruneRoomsNotMine();
+    if(S.bootTable){
+      ensureRecentRoom();
+      S.view = S.room ? 'room' : 'lobby';
+    }
+    render();
+    return;
+  }
+  fetch(worker + '/ledger?t=' + Date.now(), {cache:'no-store', headers: loginAuthHeaders()})
+    .then(function(res){
+      return res.json().then(function(data){ return {res:res, data:data}; }, function(){ return {res:res, data:null}; });
+    })
+    .then(function(pack){
+      if(handleAuthFailure(pack.res.status)) return;
+      if(!pack.res.ok || !pack.data || !pack.data.ok || !pack.data.ledger) throw new Error('status '+pack.res.status);
+      applyRemoteLedger(pack.data.ledger);
       S.histState = 'ready';
       if(S.bootTable){
         ensureRecentRoom();
@@ -4365,24 +4529,44 @@ function loadPublishedHistory(){
     })
     .catch(function(){
       S.histState = 'error';
+      pruneRoomsNotMine();
+      if(S.bootTable){
+        ensureRecentRoom();
+        S.view = S.room ? 'room' : 'lobby';
+      }
       render();
+      if(S.ledgerAfterReady){
+        S.ledgerAfterReady = false;
+        scheduleLedgerSync();
+      }
     });
 }
 document.addEventListener('visibilitychange', function(){
+  if(!isLoggedIn()) return;
   if(document.visibilityState === 'hidden' && ledgerTimer){
     clearTimeout(ledgerTimer);
     ledgerTimer = null;
     pushLedger();
   }
 });
-setInterval(refreshPublishedLedger, 45000);
+setInterval(function(){ if(isLoggedIn()) refreshPublishedLedger(); }, 45000);
 
 /* ---------- 启动 ---------- */
 deviceId();
-ensureRecentRoom();
-S.view = S.room ? 'room' : 'lobby';
-render();
-loadPublishedHistory();
+var bootLogin = loadLogin();
+if(bootLogin){
+  applyLoginIdentity(bootLogin.name);
+  pruneRoomsNotMine();
+  ensureRecentRoom();
+  S.view = S.room ? 'room' : 'lobby';
+  render();
+  loadPublishedHistory();
+} else {
+  S.room = null;
+  S.view = 'login';
+  S.histState = 'idle';
+  render();
+}
 </script>
 </body>
 </html>
