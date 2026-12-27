@@ -3,8 +3,8 @@ main = "index.js"
 compatibility_date = "2025-12-01"
 
 [vars]
-GITHUB_OWNER = "Yvonnewll"
-GITHUB_REPO = "gdy-poker"
-GITHUB_BRANCH = "main"
-LEDGER_PATH = "data/history.json"
 ALLOWED_ORIGINS = "https://yvonnewll.github.io,http://127.0.0.1:8765,http://localhost:8765,http://127.0.0.1:8080,http://localhost:8080"
+
+[[kv_namespaces]]
+binding = "LEDGER"
+id = "be75c8e07e954b34bdbc9aad1f967c41"

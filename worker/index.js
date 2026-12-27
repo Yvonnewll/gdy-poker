@@ -1,8 +1,9 @@
-import { looksLikeArbitraryWrite, isLedgerShape, mergeLoggedInWrite, filterLedgerForPlayer, canonicalName, CANON_MEMBERS } from './merge.js';
+import { looksLikeArbitraryWrite, isLedgerShape, mergeLoggedInWrite, filterLedgerForPlayer, canonicalName, CANON_MEMBERS, emptyLedger } from './merge.js';
 
 var MAX_BODY = 900000;
 var SESSION_MS = 180 * 24 * 60 * 60 * 1000;
 var PLAYERS = ['定定', '夹子', '小丽', '小吴'];
+var LEDGER_KEY = 'history';
 
 function envOr(env, key, fallback) {
   var v = env && env[key];
@@ -30,28 +31,6 @@ function corsHeaders(request, env) {
 function json(data, status, extra) {
   var headers = Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, extra || {});
   return new Response(JSON.stringify(data), { status: status || 200, headers: headers });
-}
-
-function ghHeaders(env) {
-  return {
-    Authorization: 'Bearer ' + env.GITHUB_TOKEN,
-    Accept: 'application/vnd.github+json',
-    'User-Agent': 'gdy-ledger-worker',
-    'X-GitHub-Api-Version': '2022-11-28'
-  };
-}
-
-function ledgerApiUrl(env) {
-  var owner = envOr(env, 'GITHUB_OWNER', 'Yvonnewll');
-  var repo = envOr(env, 'GITHUB_REPO', 'gdy-poker');
-  var path = envOr(env, 'LEDGER_PATH', 'data/history.json');
-  var branch = envOr(env, 'GITHUB_BRANCH', 'main');
-  if (path !== 'data/history.json') throw new Error('ledger_path_locked');
-  return {
-    get: 'https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + path + '?ref=' + encodeURIComponent(branch),
-    put: 'https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + path,
-    branch: branch
-  };
 }
 
 function b64ToUtf8(b64) {
@@ -133,43 +112,54 @@ async function readSession(request, env, body) {
   return { ok: true, name: name, token: token };
 }
 
-async function readRemote(env) {
-  var api = ledgerApiUrl(env);
-  var res = await fetch(api.get, { headers: ghHeaders(env) });
-  if (!res.ok) {
-    var err = new Error('github_get_' + res.status);
-    err.status = res.status;
-    throw err;
+function unpackStore(raw) {
+  if (raw == null || raw === '') return { rev: 0, ledger: emptyLedger() };
+  var packed = raw;
+  if (typeof raw === 'string') {
+    try { packed = JSON.parse(raw); } catch (e) {
+      var bad = new Error('ledger_parse');
+      bad.status = 502;
+      throw bad;
+    }
   }
-  var meta = await res.json();
-  var ledger = JSON.parse(b64ToUtf8(meta.content));
-  return { sha: meta.sha, ledger: ledger };
+  if (packed && packed.ledger && isLedgerShape(packed.ledger)) {
+    return { rev: Number(packed.rev) || 0, ledger: packed.ledger };
+  }
+  if (isLedgerShape(packed)) return { rev: 0, ledger: packed };
+  var shape = new Error('ledger_shape');
+  shape.status = 502;
+  throw shape;
 }
 
-async function writeRemote(env, ledger, sha) {
-  var api = ledgerApiUrl(env);
+async function readRemote(env) {
+  if (!env.LEDGER) {
+    var missing = new Error('store_missing');
+    missing.status = 503;
+    throw missing;
+  }
+  var raw = await env.LEDGER.get(LEDGER_KEY, { type: 'json' });
+  return unpackStore(raw);
+}
+
+async function writeRemote(env, ledger, expectedRev) {
+  if (!env.LEDGER) {
+    var missing = new Error('store_missing');
+    missing.status = 503;
+    throw missing;
+  }
   var body = JSON.stringify(ledger);
   if (body.length > MAX_BODY) {
     var tooBig = new Error('ledger_too_large');
     tooBig.status = 413;
     throw tooBig;
   }
-  var res = await fetch(api.put, {
-    method: 'PUT',
-    headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders(env)),
-    body: JSON.stringify({
-      message: '记分：更新牌局账本',
-      content: utf8ToB64(body),
-      sha: sha,
-      branch: api.branch
-    })
-  });
-  if (!res.ok) {
-    var err = new Error('github_put_' + res.status);
-    err.status = res.status;
-    throw err;
+  var current = await readRemote(env);
+  if (expectedRev != null && current.rev !== expectedRev) {
+    var conflict = new Error('ledger_conflict');
+    conflict.status = 409;
+    throw conflict;
   }
-  return res.json();
+  await env.LEDGER.put(LEDGER_KEY, JSON.stringify({ rev: (current.rev || 0) + 1, ledger: ledger }));
 }
 
 async function handleLogin(request, env) {
@@ -195,7 +185,7 @@ async function handleRead(request, env) {
   var cors = corsHeaders(request, env);
   var session = await readSession(request, env);
   if (!session.ok) return json({ ok: false, error: session.error }, session.status || 401, cors);
-  if (!env.GITHUB_TOKEN) return json({ ok: false, error: '账本服务未配置' }, 503, cors);
+  if (!env.LEDGER) return json({ ok: false, error: '账本服务未配置' }, 503, cors);
   try {
     var remote = await readRemote(env);
     return json({ ok: true, name: session.name, ledger: filterLedgerForPlayer(remote.ledger, session.name) }, 200, cors);
@@ -220,7 +210,7 @@ async function handleWrite(request, env) {
 
   var session = await readSession(request, env, body);
   if (!session.ok) return json({ ok: false, error: session.error }, session.status || 401, cors);
-  if (!env.GITHUB_TOKEN) return json({ ok: false, error: '写入服务未配置' }, 503, cors);
+  if (!env.LEDGER) return json({ ok: false, error: '写入服务未配置' }, 503, cors);
 
   var attempt = 0;
   while (attempt < 3) {
@@ -229,12 +219,12 @@ async function handleWrite(request, env) {
       var remote = await readRemote(env);
       var merged = await mergeLoggedInWrite(remote.ledger, body.ledger, session.name);
       if (!merged.ok) return json({ ok: false, error: merged.error }, merged.status || 403, cors);
-      await writeRemote(env, merged.ledger, remote.sha);
+      await writeRemote(env, merged.ledger, remote.rev);
       return json({ ok: true, ledger: filterLedgerForPlayer(merged.ledger, session.name) }, 200, cors);
     } catch (e) {
-      if (e && (e.status === 409 || e.message === 'github_put_409') && attempt < 3) continue;
+      if (e && (e.status === 409 || e.message === 'ledger_conflict') && attempt < 3) continue;
       var status = (e && e.status) || 502;
-      if (status === 401 || status === 403) return json({ ok: false, error: '云端写入密钥无效或权限不足' }, 502, cors);
+      if (status === 503) return json({ ok: false, error: '写入服务未配置' }, 503, cors);
       if (status === 413) return json({ ok: false, error: '账本过大' }, 413, cors);
       return json({ ok: false, error: '写回失败' }, 502, cors);
     }
