@@ -2,8 +2,15 @@ import { looksLikeArbitraryWrite, isLedgerShape, mergeLoggedInWrite, filterLedge
 
 var MAX_BODY = 900000;
 var SESSION_MS = 180 * 24 * 60 * 60 * 1000;
-var PLAYERS = ['定定', '夹子', '小丽', '小吴'];
 var LEDGER_KEY = 'history';
+var USERS_KEY = 'users';
+var REGISTER_PASSWORD = '666888';
+var DEFAULT_USERS = [
+  { name: '定定', id: 'mem_dingding', avatar: 'lion' },
+  { name: '夹子', id: 'mem_jiazi', avatar: 'panda' },
+  { name: '小丽', id: 'mem_xiaoli', avatar: 'hedgehog' },
+  { name: '小吴', id: 'mem_xiaowu', avatar: 'penguin' }
+];
 
 function envOr(env, key, fallback) {
   var v = env && env[key];
@@ -15,16 +22,21 @@ function allowedOrigins(env) {
   return raw.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
 }
 
+function originAllowed(origin, env) {
+  if (!origin) return false;
+  if (allowedOrigins(env).indexOf(origin) !== -1) return true;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+}
+
 function corsHeaders(request, env) {
   var origin = request.headers.get('Origin') || '';
-  var allow = allowedOrigins(env);
   var headers = {
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin'
   };
-  if (origin && allow.indexOf(origin) !== -1) headers['Access-Control-Allow-Origin'] = origin;
+  if (originAllowed(origin, env)) headers['Access-Control-Allow-Origin'] = origin;
   return headers;
 }
 
@@ -75,24 +87,73 @@ async function hmacHex(secret, text) {
   return Array.from(new Uint8Array(sig)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
 }
 
-function playerPassword(env) {
+function sessionSecret(env) {
   return envOr(env, 'PLAYER_PASSWORD', '');
 }
 
-function loginName(raw) {
+function normalizeUserName(raw) {
   var name = canonicalName(raw);
-  return CANON_MEMBERS[name] && PLAYERS.indexOf(name) !== -1 ? name : '';
+  if (!name) return '';
+  if (name.length > 16) return '';
+  if (/[\s<>&"'\\/]/.test(name)) return '';
+  return name;
+}
+
+async function passwordHash(name, password) {
+  return sha256Hex(String(name || '') + ':' + String(password || ''));
+}
+
+function defaultMember(name) {
+  var canon = CANON_MEMBERS[name];
+  if (canon) return { id: canon.id, avatar: canon.avatar };
+  return { id: 'mem_' + name, avatar: 'spade-ace' };
+}
+
+async function readUsers(env) {
+  if (!env.LEDGER) {
+    var missing = new Error('store_missing');
+    missing.status = 503;
+    throw missing;
+  }
+  var raw = await env.LEDGER.get(USERS_KEY, { type: 'json' });
+  if (raw && raw.users && typeof raw.users === 'object') return raw;
+  var users = {};
+  for (var i = 0; i < DEFAULT_USERS.length; i++) {
+    var u = DEFAULT_USERS[i];
+    users[u.name] = {
+      name: u.name,
+      id: u.id,
+      avatar: u.avatar,
+      passwordHash: await passwordHash(u.name, REGISTER_PASSWORD),
+      seeded: true,
+      createdAt: Date.now()
+    };
+  }
+  var packed = { users: users };
+  await env.LEDGER.put(USERS_KEY, JSON.stringify(packed));
+  return packed;
+}
+
+async function writeUsers(env, packed) {
+  await env.LEDGER.put(USERS_KEY, JSON.stringify(packed));
+}
+
+async function findUser(env, rawName) {
+  var name = normalizeUserName(rawName);
+  if (!name) return null;
+  var packed = await readUsers(env);
+  return packed.users[name] || null;
 }
 
 async function makeToken(env, name) {
   var exp = Date.now() + SESSION_MS;
   var payload = name + '|' + exp;
-  var sig = await hmacHex(playerPassword(env), payload);
+  var sig = await hmacHex(sessionSecret(env), payload);
   return utf8ToB64(payload) + '.' + sig;
 }
 
 async function readSession(request, env, body) {
-  if (!playerPassword(env)) return { ok: false, status: 503, error: '登录服务未配置' };
+  if (!sessionSecret(env)) return { ok: false, status: 503, error: '登录服务未配置' };
   var header = request.headers.get('Authorization') || '';
   var token = '';
   if (header.indexOf('Bearer ') === 0) token = header.slice(7).trim();
@@ -104,11 +165,17 @@ async function readSession(request, env, body) {
   try { payload = b64ToUtf8(parts[0]); } catch (e) { return { ok: false, status: 401, error: '登录已失效，请重新登录' }; }
   var cut = payload.lastIndexOf('|');
   if (cut < 1) return { ok: false, status: 401, error: '登录已失效，请重新登录' };
-  var name = loginName(payload.slice(0, cut));
+  var name = normalizeUserName(payload.slice(0, cut));
   var exp = Number(payload.slice(cut + 1));
   if (!name || !exp || Date.now() > exp) return { ok: false, status: 401, error: '登录已失效，请重新登录' };
-  var expect = await hmacHex(playerPassword(env), name + '|' + exp);
+  var expect = await hmacHex(sessionSecret(env), name + '|' + exp);
   if (!timingSafeEqual(expect, parts[1])) return { ok: false, status: 401, error: '登录已失效，请重新登录' };
+  try {
+    var user = await findUser(env, name);
+    if (!user) return { ok: false, status: 401, error: '登录已失效，请重新登录' };
+  } catch (e) {
+    return { ok: false, status: 503, error: '登录服务未配置' };
+  }
   return { ok: true, name: name, token: token };
 }
 
@@ -162,21 +229,56 @@ async function writeRemote(env, ledger, expectedRev) {
   await env.LEDGER.put(LEDGER_KEY, JSON.stringify({ rev: (current.rev || 0) + 1, ledger: ledger }));
 }
 
+async function parseJsonBody(request, limit) {
+  var ctype = request.headers.get('Content-Type') || '';
+  if (ctype.indexOf('application/json') === -1) return { ok: false, status: 415, error: '只接受 JSON' };
+  var raw = await request.text();
+  if (!raw || raw.length > (limit || 4000)) return { ok: false, status: 413, error: '请求过大或为空' };
+  try { return { ok: true, body: JSON.parse(raw) }; } catch (e) { return { ok: false, status: 400, error: 'JSON 解析失败' }; }
+}
+
 async function handleLogin(request, env) {
   var cors = corsHeaders(request, env);
-  if (!playerPassword(env)) return json({ ok: false, error: '登录服务未配置' }, 503, cors);
-  var ctype = request.headers.get('Content-Type') || '';
-  if (ctype.indexOf('application/json') === -1) return json({ ok: false, error: '只接受 JSON 登录' }, 415, cors);
-  var raw = await request.text();
-  if (!raw || raw.length > 4000) return json({ ok: false, error: '请求过大或为空' }, 413, cors);
-  var body;
-  try { body = JSON.parse(raw); } catch (e) { return json({ ok: false, error: 'JSON 解析失败' }, 400, cors); }
-  var name = loginName(body && body.name);
-  var password = String((body && body.password) || '');
-  if (!name) return json({ ok: false, error: '请选择牌友名字' }, 400, cors);
-  var expectHash = await sha256Hex(playerPassword(env));
-  var gotHash = await sha256Hex(password);
-  if (!timingSafeEqual(expectHash, gotHash)) return json({ ok: false, error: '密码不对' }, 401, cors);
+  if (!sessionSecret(env)) return json({ ok: false, error: '登录服务未配置' }, 503, cors);
+  if (!env.LEDGER) return json({ ok: false, error: '登录服务未配置' }, 503, cors);
+  var parsed = await parseJsonBody(request, 4000);
+  if (!parsed.ok) return json({ ok: false, error: parsed.error }, parsed.status, cors);
+  var name = normalizeUserName(parsed.body && parsed.body.name);
+  var password = String((parsed.body && parsed.body.password) || '');
+  if (!name) return json({ ok: false, error: '请填写用户名' }, 400, cors);
+  if (!password) return json({ ok: false, error: '请填写密码' }, 400, cors);
+  var user;
+  try { user = await findUser(env, name); } catch (e) { return json({ ok: false, error: '登录服务未配置' }, 503, cors); }
+  if (!user) return json({ ok: false, error: '用户名或密码不对' }, 401, cors);
+  var gotHash = await passwordHash(user.name, password);
+  if (!timingSafeEqual(user.passwordHash, gotHash)) return json({ ok: false, error: '密码不对' }, 401, cors);
+  var token = await makeToken(env, user.name);
+  return json({ ok: true, name: user.name, token: token }, 200, cors);
+}
+
+async function handleRegister(request, env) {
+  var cors = corsHeaders(request, env);
+  if (!sessionSecret(env)) return json({ ok: false, error: '登录服务未配置' }, 503, cors);
+  if (!env.LEDGER) return json({ ok: false, error: '登录服务未配置' }, 503, cors);
+  var parsed = await parseJsonBody(request, 4000);
+  if (!parsed.ok) return json({ ok: false, error: parsed.error }, parsed.status, cors);
+  var name = normalizeUserName(parsed.body && parsed.body.name);
+  var password = String((parsed.body && parsed.body.password) || '');
+  if (!name) return json({ ok: false, error: '请填写用户名' }, 400, cors);
+  if (password !== REGISTER_PASSWORD) return json({ ok: false, error: '密码必须是 666888 才能注册' }, 400, cors);
+  var packed;
+  try { packed = await readUsers(env); } catch (e) { return json({ ok: false, error: '登录服务未配置' }, 503, cors); }
+  if (packed.users[name]) return json({ ok: false, error: '这个用户名已经注册过' }, 409, cors);
+  var member = defaultMember(name);
+  packed.users[name] = {
+    name: name,
+    id: member.id,
+    avatar: member.avatar,
+    passwordHash: await passwordHash(name, password),
+    seeded: false,
+    createdAt: Date.now()
+  };
+  await writeUsers(env, packed);
   var token = await makeToken(env, name);
   return json({ ok: true, name: name, token: token }, 200, cors);
 }
@@ -240,6 +342,10 @@ export default {
     if (url.pathname === '/login') {
       if (request.method !== 'POST') return json({ ok: false, error: '只接受登录请求' }, 405, cors);
       return handleLogin(request, env);
+    }
+    if (url.pathname === '/register') {
+      if (request.method !== 'POST') return json({ ok: false, error: '只接受注册请求' }, 405, cors);
+      return handleRegister(request, env);
     }
     if (url.pathname === '/ledger') {
       if (request.method === 'GET') return handleRead(request, env);

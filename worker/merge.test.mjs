@@ -110,4 +110,23 @@ function sampleRoom(code, extra) {
   assert.equal(roomHasPlayer(remote.rooms['398648'], '丁大爷'), true);
 }
 
+{
+  const remote = emptyLedger();
+  const incoming = emptyLedger();
+  incoming.rooms['555555'] = sampleRoom('555555', {
+    name: '阿强的新桌',
+    players: [
+      { id: 'p1', name: '阿强', avatar: 'spade-ace' },
+      { id: 'p2', name: '定定', avatar: 'lion', profileId: 'mem_dingding' }
+    ]
+  });
+  const created = await mergeLoggedInWrite(remote, incoming, '阿强');
+  assert.equal(created.ok, true);
+  assert.equal(created.ledger.rooms['555555'].name, '阿强的新桌');
+  const filtered = filterLedgerForPlayer(created.ledger, '阿强');
+  assert.equal(!!filtered.rooms['555555'], true);
+  const dingOnly = filterLedgerForPlayer(created.ledger, '夹子');
+  assert.equal(dingOnly.rooms['555555'], undefined);
+}
+
 console.log('merge tests passed');

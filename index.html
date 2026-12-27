@@ -979,13 +979,14 @@ var LOGIN_PLAYERS = [
 ];
 function isLoginPlayer(name){
   name = canonicalName(name);
+  if(!name) return false;
   for(var i=0;i<LOGIN_PLAYERS.length;i++) if(LOGIN_PLAYERS[i].name === name) return true;
-  return false;
+  return true;
 }
 function loadLogin(){
   try{
     var o = JSON.parse(LS.getItem(LOGIN_KEY) || 'null');
-    if(o && o.name && o.token && isLoginPlayer(o.name)) return {name: canonicalName(o.name), token: String(o.token)};
+    if(o && o.name && o.token && canonicalName(o.name)) return {name: canonicalName(o.name), token: String(o.token)};
   }catch(e){}
   return null;
 }
@@ -1175,7 +1176,8 @@ var S = {
   who:(function(){ try{ return canonicalName(LS.getItem('gdy_who') || ''); }catch(e){ return ''; } })(),
   whoId:(function(){ try{ return LS.getItem('gdy_who_id') || ''; }catch(e){ return ''; } })(),
   histState:'idle',
-  loginName:'定定',
+  loginName:'',
+  loginMode:'login',
   loginBusy:false,
   loginError:'',
   lobbyHistOpen:false,
@@ -2133,65 +2135,92 @@ function maskClose(e){ if(e.target.classList.contains('mask')) closeModal(); }
 
 /* ---------- 1. 大厅：快速选牌友开桌 + 历史牌桌 ---------- */
 function vLogin(){
-  var names = LOGIN_PLAYERS.map(function(p){
-    var on = S.loginName === p.name;
-    return '<div class="login-name'+(on?' on':'')+'" onclick="pickLoginName(\''+p.name+'\')">'+esc(p.name)+'</div>';
-  }).join('');
-  return '<div class="poker-hero"><h1>干瞪眼牌局俱乐部</h1><p>选自己的名字，填密码后进入</p></div>'
+  var registering = S.loginMode === 'register';
+  return '<div class="poker-hero"><h1>干瞪眼牌局俱乐部</h1><p>'+(registering?'填写用户名和密码完成注册':'填写用户名和密码进入')+'</p></div>'
     + '<div class="card login-box" style="padding:16px 14px 18px">'
-    +   '<div class="sec dark" style="margin-top:0">牌友名字</div>'
-    +   '<div class="login-names">'+names+'</div>'
-    +   '<div class="field"><label>密码</label><input id="login-pass" type="password" autocomplete="current-password" placeholder="请输入密码" onkeydown="if(event.key===\'Enter\')doLogin()"></div>'
+    +   '<div class="field"><label>用户名</label><input id="login-name" type="text" maxlength="16" autocomplete="username" placeholder="请输入用户名" value="'+esc(S.loginName || '')+'" onkeydown="if(event.key===\'Enter\')'+(registering?'doRegister()':'doLogin()')+'"></div>'
+    +   '<div class="field"><label>密码</label><input id="login-pass" type="password" autocomplete="'+(registering?'new-password':'current-password')+'" placeholder="请输入密码" onkeydown="if(event.key===\'Enter\')'+(registering?'doRegister()':'doLogin()')+'"></div>'
     +   (S.loginError ? '<div class="login-err">'+esc(S.loginError)+'</div>' : '')
-    +   '<button class="btn" style="margin-top:12px" onclick="doLogin()"'+(S.loginBusy?' disabled':'')+'>'+(S.loginBusy?'正在登录…':'进入牌局')+'</button>'
+    +   (registering
+          ? '<button class="btn" style="margin-top:12px" onclick="doRegister()"'+(S.loginBusy?' disabled':'')+'>'+(S.loginBusy?'正在注册…':'注册并进入')+'</button>'
+            + '<button class="btn ghost" style="margin-top:8px" onclick="showLoginMode(\'login\')"'+(S.loginBusy?' disabled':'')+'>返回登录</button>'
+          : '<button class="btn" style="margin-top:12px" onclick="doLogin()"'+(S.loginBusy?' disabled':'')+'>'+(S.loginBusy?'正在登录…':'进入牌局')+'</button>'
+            + '<button class="btn ghost" style="margin-top:8px" onclick="showLoginMode(\'register\')"'+(S.loginBusy?' disabled':'')+'>新用户注册</button>')
     + '</div>'
-    + '<div class="hint">登录态留在这台手机。换浏览器需要重新登录。未登录不能看完整账本。</div>';
+    + '<div class="hint">登录态留在这台手机。换浏览器需要重新登录。未登录不能看完整账本。新用户注册后可以写入自己参与的牌局。</div>';
 }
-function pickLoginName(name){
-  S.loginName = canonicalName(name);
+function showLoginMode(mode){
+  if(S.loginBusy) return;
+  var nameEl = document.getElementById('login-name');
+  if(nameEl) S.loginName = canonicalName(nameEl.value || '');
+  S.loginMode = mode === 'register' ? 'register' : 'login';
   S.loginError = '';
   render();
 }
-function doLogin(){
-  if(S.loginBusy) return;
+function readLoginForm(){
+  var nameEl = document.getElementById('login-name');
   var passEl = document.getElementById('login-pass');
+  var name = canonicalName(nameEl ? nameEl.value : (S.loginName || ''));
   var password = passEl ? String(passEl.value || '') : '';
-  var name = canonicalName(S.loginName || '');
-  if(!isLoginPlayer(name)){ S.loginError = '请选择牌友名字'; render(); return; }
-  if(!password){ S.loginError = '请填写密码'; render(); return; }
+  S.loginName = name;
+  return {name:name, password:password};
+}
+function finishAuth(pack, name, fallbackError){
+  S.loginBusy = false;
+  if(!pack.res.ok || !pack.data || !pack.data.ok || !pack.data.token){
+    S.loginError = (pack.data && pack.data.error) || fallbackError;
+    render();
+    return;
+  }
+  saveLogin(pack.data.name || name, pack.data.token);
+  applyLoginIdentity(pack.data.name || name);
+  S.loginError = '';
+  S.loginMode = 'login';
+  S.bootTable = true;
+  S.histState = 'loading';
+  pruneRoomsNotMine();
+  ensureRecentRoom();
+  S.view = S.room ? 'room' : 'lobby';
+  render();
+  loadPublishedHistory();
+}
+function postAuth(path, name, password, fallbackError){
   var worker = ledgerWorkerUrl();
   if(!worker){ S.loginError = '登录服务未配置'; render(); return; }
   S.loginBusy = true;
   S.loginError = '';
   render();
-  fetch(worker + '/login', {
+  fetchWithTimeout(worker + path, {
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body: JSON.stringify({name:name, password:password})
-  }).then(function(res){
+  }, 12000).then(function(res){
     return res.json().then(function(data){ return {res:res, data:data}; }, function(){ return {res:res, data:null}; });
   }).then(function(pack){
+    finishAuth(pack, name, fallbackError);
+  }).catch(function(err){
     S.loginBusy = false;
-    if(!pack.res.ok || !pack.data || !pack.data.ok || !pack.data.token){
-      S.loginError = (pack.data && pack.data.error) || '登录失败，请稍后重试';
-      render();
-      return;
+    S.loginError = (err && err.message === 'timeout') ? '登录超时，请检查网络后重试' : '登录失败，请检查网络后重试';
+    if(path === '/register'){
+      S.loginError = (err && err.message === 'timeout') ? '注册超时，请检查网络后重试' : '注册失败，请检查网络后重试';
     }
-    saveLogin(pack.data.name || name, pack.data.token);
-    applyLoginIdentity(pack.data.name || name);
-    S.loginError = '';
-    S.bootTable = true;
-    S.histState = 'loading';
-    pruneRoomsNotMine();
-    ensureRecentRoom();
-    S.view = S.room ? 'room' : 'lobby';
-    render();
-    loadPublishedHistory();
-  }).catch(function(){
-    S.loginBusy = false;
-    S.loginError = '登录失败，请检查网络后重试';
     render();
   });
+}
+function doLogin(){
+  if(S.loginBusy) return;
+  var form = readLoginForm();
+  if(!form.name){ S.loginError = '请填写用户名'; render(); return; }
+  if(!form.password){ S.loginError = '请填写密码'; render(); return; }
+  postAuth('/login', form.name, form.password, '登录失败，请稍后重试');
+}
+function doRegister(){
+  if(S.loginBusy) return;
+  var form = readLoginForm();
+  if(!form.name){ S.loginError = '请填写用户名'; render(); return; }
+  if(!form.password){ S.loginError = '请填写密码'; render(); return; }
+  if(form.password !== '666888'){ S.loginError = '密码必须是 666888 才能注册'; render(); return; }
+  postAuth('/register', form.name, form.password, '注册失败，请稍后重试');
 }
 function logout(){
   clearLoginStore();
@@ -2202,6 +2231,7 @@ function logout(){
   S.histState = 'idle';
   S.loginBusy = false;
   S.loginError = '';
+  S.loginMode = 'login';
   if(chan){ try{ chan.close(); }catch(e){} chan = null; }
   render();
   toast('已退出登录');
@@ -4343,7 +4373,32 @@ var ledgerWarnedLocal = false;
 /* Cloudflare Worker 地址。登录后只通过它读写账本，留空则只写本机。 */
 var LEDGER_WORKER_URL = 'https://gdy-ledger.yvonne2336.workers.dev';
 function ledgerWorkerUrl(){
+  try{
+    var host = location.hostname;
+    if(host === 'localhost' || host === '127.0.0.1') return 'http://127.0.0.1:8787';
+  }catch(e){}
   return String(LEDGER_WORKER_URL || '').replace(/\/+$/, '');
+}
+function fetchWithTimeout(url, opts, ms){
+  ms = ms || 12000;
+  opts = opts || {};
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  if(ctrl) opts.signal = ctrl.signal;
+  var timer = null;
+  var timed = new Promise(function(_, reject){
+    timer = setTimeout(function(){
+      if(ctrl){ try{ ctrl.abort(); }catch(e){} }
+      var err = new Error('timeout');
+      reject(err);
+    }, ms);
+  });
+  return Promise.race([fetch(url, opts), timed]).then(function(res){
+    if(timer) clearTimeout(timer);
+    return res;
+  }, function(err){
+    if(timer) clearTimeout(timer);
+    throw err;
+  });
 }
 function scheduleLedgerSync(){
   if(!isLoggedIn()) return;

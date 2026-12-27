@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import worker from './index.js';
 
-const TEST_PASS = 'test-pass';
+const TEST_PASS = '666888';
 
 function memLedger(initial) {
   const store = { history: initial == null ? null : initial };
@@ -54,7 +54,7 @@ function sampleLedger() {
 }
 
 function envWith(ledger) {
-  return { PLAYER_PASSWORD: TEST_PASS, LEDGER: memLedger(ledger) };
+  return { PLAYER_PASSWORD: 'session-secret', LEDGER: memLedger(ledger) };
 }
 
 const ENV = envWith(sampleLedger());
@@ -69,6 +69,11 @@ function req(method, path, body, headers) {
 
 async function login(name, password, env) {
   const res = await worker.fetch(req('POST', '/login', JSON.stringify({ name: name, password: password }), { 'Content-Type': 'application/json' }), env || ENV);
+  return { res: res, data: await res.json() };
+}
+
+async function register(name, password, env) {
+  const res = await worker.fetch(req('POST', '/register', JSON.stringify({ name: name, password: password }), { 'Content-Type': 'application/json' }), env || ENV);
   return { res: res, data: await res.json() };
 }
 
@@ -97,6 +102,18 @@ async function login(name, password, env) {
 }
 
 {
+  const missing = await login('', TEST_PASS);
+  assert.equal(missing.res.status, 400);
+  assert.equal(missing.data.error, '请填写用户名');
+}
+
+{
+  const unknown = await login('路人', TEST_PASS);
+  assert.equal(unknown.res.status, 401);
+  assert.equal(unknown.data.error, '用户名或密码不对');
+}
+
+{
   const bad = await login('定定', 'wrong');
   assert.equal(bad.res.status, 401);
   assert.equal(bad.data.error, '密码不对');
@@ -118,7 +135,7 @@ async function login(name, password, env) {
   const res = await worker.fetch(req('POST', '/', JSON.stringify({ ledger: { app: 'gdy-score', rooms: {} } }), {
     'Content-Type': 'application/json',
     Authorization: 'Bearer ' + ok.data.token
-  }), { PLAYER_PASSWORD: TEST_PASS });
+  }), { PLAYER_PASSWORD: 'session-secret' });
   assert.equal(res.status, 503);
 }
 
@@ -147,7 +164,7 @@ async function login(name, password, env) {
 
 {
   const store = memLedger(sampleLedger());
-  const env = { PLAYER_PASSWORD: TEST_PASS, LEDGER: store };
+  const env = { PLAYER_PASSWORD: 'session-secret', LEDGER: store };
   const ok = await login('定定', TEST_PASS, env);
   const incoming = sampleLedger();
   incoming.rooms['738279'].rounds.push({ idx: 2, at: 3, rid: '738279-2-3' });
@@ -165,6 +182,66 @@ async function login(name, password, env) {
 {
   const res = await worker.fetch(req('POST', '/', JSON.stringify({ pins: { '1': 'ABCD' }, ledger: { app: 'gdy-score', rooms: {} } }), { 'Content-Type': 'application/json' }), {});
   assert.equal(res.status, 503);
+}
+
+{
+  const env = envWith(sampleLedger());
+  const badPass = await register('阿强', '123456', env);
+  assert.equal(badPass.res.status, 400);
+  assert.equal(badPass.data.error, '密码必须是 666888 才能注册');
+}
+
+{
+  const env = envWith(sampleLedger());
+  const taken = await register('定定', TEST_PASS, env);
+  assert.equal(taken.res.status, 409);
+}
+
+{
+  const env = envWith(sampleLedger());
+  const created = await register('阿强', TEST_PASS, env);
+  assert.equal(created.res.status, 200);
+  assert.equal(created.data.ok, true);
+  assert.equal(created.data.name, '阿强');
+  const empty = await worker.fetch(req('GET', '/ledger', null, { Authorization: 'Bearer ' + created.data.token }), env);
+  assert.equal(empty.status, 200);
+  const emptyData = await empty.json();
+  assert.deepEqual(Object.keys(emptyData.ledger.rooms), []);
+
+  const incoming = sampleLedger();
+  incoming.rooms['555555'] = {
+    code: '555555',
+    name: '阿强的新桌',
+    players: [
+      { id: 'p1', name: '阿强', avatar: 'spade-ace' },
+      { id: 'p2', name: '定定', avatar: 'lion', profileId: 'mem_dingding' }
+    ],
+    rounds: [{ idx: 1, at: 9, rid: '555555-1-9' }],
+    history: []
+  };
+  const written = await worker.fetch(req('POST', '/ledger', JSON.stringify({ ledger: incoming }), {
+    'Content-Type': 'application/json',
+    Authorization: 'Bearer ' + created.data.token
+  }), env);
+  assert.equal(written.status, 200);
+  const writtenData = await written.json();
+  assert.equal(!!writtenData.ledger.rooms['555555'], true);
+  assert.equal(writtenData.ledger.rooms['738279'], undefined);
+
+  const ding = await login('定定', TEST_PASS, env);
+  const dingRead = await worker.fetch(req('GET', '/ledger', null, { Authorization: 'Bearer ' + ding.data.token }), env);
+  const dingData = await dingRead.json();
+  assert.equal(!!dingData.ledger.rooms['555555'], true);
+  assert.equal(!!dingData.ledger.rooms['738279'], true);
+  assert.equal(dingData.ledger.rooms['398648'], undefined);
+}
+
+{
+  const env = envWith(sampleLedger());
+  const jia = await login('夹子', TEST_PASS, env);
+  const res = await worker.fetch(req('GET', '/ledger', null, { Authorization: 'Bearer ' + jia.data.token }), env);
+  const data = await res.json();
+  assert.deepEqual(Object.keys(data.ledger.rooms).sort(), ['738279']);
 }
 
 console.log('handler tests passed');

@@ -438,7 +438,7 @@ async function mergeLoggedInWrite(remote, incoming, playerName) {
     return { ok: false, status: 400, error: '账本格式无效' };
   }
   playerName = canonicalName(playerName);
-  if (!CANON_MEMBERS[playerName]) {
+  if (!playerName) {
     return { ok: false, status: 403, error: '未登录或登录已失效' };
   }
   remote = remote && isLedgerShape(remote) ? clone(remote) : emptyLedger();

@@ -4,20 +4,20 @@
 
 在线访问：https://yvonnewll.github.io/gdy-poker/
 
-打开页面先用牌友名字和密码登录。登录态留在本机，换浏览器需重新登录。登录后只看自己参与过的局，保存后自动写云端。浏览器里不用填 GitHub 令牌，也不再使用房间口令。完整牌局只保存在 Worker 私有存储里，公开仓库和 GitHub Pages 不再提供完整账本。
+打开页面先用用户名和密码登录。登录态留在本机，换浏览器需重新登录。登录后只看自己参与过的局，保存后自动写云端。浏览器里不用填 GitHub 令牌，也不再使用房间口令。完整牌局只保存在 Worker 私有存储里，公开仓库和 GitHub Pages 不再提供完整账本。
 
 ## 登录与云端账本
 
-牌友登录密码只放在 Cloudflare Worker 的 secret 里，不写进网页，也不写进仓库。读完整账本和写云端都要带有效登录，并且拒绝指定任意文件路径。页面登录后只通过 Worker 读账本，不再请求公开的 `data/history.json`。
+登录页只保留用户名和密码，不再点选固定牌友。Worker 首次读写用户表时会写入库里已有的四位用户：定定、夹子、小丽、小吴。新用户可以自行注册；注册密码必须是约定口令。读完整账本和写云端都要带有效登录，并且拒绝指定任意文件路径。页面登录后只通过 Worker 读账本，不再请求公开的 `data/history.json`。每人只能看到自己参与过的局。
 
-四位牌友：定定、夹子、小丽、小吴。未登录不能看完整牌局账本，也不能写云端。
+未登录不能看完整牌局账本，也不能写云端。会话签名仍使用 Worker secret，不写进网页。
 
 ### 需要的 secret / 变量
 
 | 名称 | 类型 | 作用 |
 | --- | --- | --- |
-| `PLAYER_PASSWORD` | secret | 四位牌友共用的登录密码 |
-| `LEDGER` | KV 绑定 | Worker 私有账本存储 |
+| `PLAYER_PASSWORD` | secret | 登录会话签名密钥 |
+| `LEDGER` | KV 绑定 | Worker 私有账本和用户表 |
 | `ALLOWED_ORIGINS` | var | 允许的网页来源，默认含 `https://yvonnewll.github.io` |
 
 ### 部署 Worker
@@ -30,7 +30,7 @@ npx wrangler secret put PLAYER_PASSWORD
 npx wrangler deploy
 ```
 
-当前 Worker 地址：`https://gdy-ledger.yvonne2336.workers.dev`。把它填进 `index.html` 里的 `LEDGER_WORKER_URL`。留空时保存仍先写本机，并提示这次只留在本机。
+当前 Worker 地址：`https://gdy-ledger.yvonne2336.workers.dev`。把它填进 `index.html` 里的 `LEDGER_WORKER_URL`。留空时保存仍先写本机，并提示这次只留在本机。本机用 `127.0.0.1` 或 `localhost` 打开页面时，会改连 `http://127.0.0.1:8787` 上的本地 Worker，便于在不部署的情况下验证登录和注册。
 
 本地可先跑合并规则测试：
 
