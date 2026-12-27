@@ -4,7 +4,8 @@ var MAX_BODY = 900000;
 var SESSION_MS = 180 * 24 * 60 * 60 * 1000;
 var LEDGER_KEY = 'history';
 var USERS_KEY = 'users';
-var REGISTER_PASSWORD = '666888';
+var REGISTER_PASSWORD = '66668888';
+var LEGACY_REGISTER_PASSWORD = '666888';
 var DEFAULT_USERS = [
   { name: '定定', id: 'mem_dingding', avatar: 'lion' },
   { name: '夹子', id: 'mem_jiazi', avatar: 'panda' },
@@ -116,7 +117,10 @@ async function readUsers(env) {
     throw missing;
   }
   var raw = await env.LEDGER.get(USERS_KEY, { type: 'json' });
-  if (raw && raw.users && typeof raw.users === 'object') return raw;
+  if (raw && raw.users && typeof raw.users === 'object') {
+    if (await migrateLegacyPasswords(raw)) await writeUsers(env, raw);
+    return raw;
+  }
   var users = {};
   for (var i = 0; i < DEFAULT_USERS.length; i++) {
     var u = DEFAULT_USERS[i];
@@ -136,6 +140,21 @@ async function readUsers(env) {
 
 async function writeUsers(env, packed) {
   await env.LEDGER.put(USERS_KEY, JSON.stringify(packed));
+}
+
+async function migrateLegacyPasswords(packed) {
+  var changed = false;
+  var names = Object.keys(packed.users || {});
+  for (var i = 0; i < names.length; i++) {
+    var user = packed.users[names[i]];
+    if (!user || !user.name) continue;
+    var legacyHash = await passwordHash(user.name, LEGACY_REGISTER_PASSWORD);
+    if (user.passwordHash === legacyHash) {
+      user.passwordHash = await passwordHash(user.name, REGISTER_PASSWORD);
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 async function findUser(env, rawName) {
@@ -265,7 +284,7 @@ async function handleRegister(request, env) {
   var name = normalizeUserName(parsed.body && parsed.body.name);
   var password = String((parsed.body && parsed.body.password) || '');
   if (!name) return json({ ok: false, error: '请填写用户名' }, 400, cors);
-  if (password !== REGISTER_PASSWORD) return json({ ok: false, error: '密码必须是 666888 才能注册' }, 400, cors);
+  if (password !== REGISTER_PASSWORD) return json({ ok: false, error: '密码必须是 66668888 才能注册' }, 400, cors);
   var packed;
   try { packed = await readUsers(env); } catch (e) { return json({ ok: false, error: '登录服务未配置' }, 503, cors); }
   if (packed.users[name]) return json({ ok: false, error: '这个用户名已经注册过' }, 409, cors);

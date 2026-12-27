@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import worker from './index.js';
 
-const TEST_PASS = '666888';
+const TEST_PASS = '66668888';
+const LEGACY_PASS = '666888';
 
 function memLedger(initial) {
   const store = { history: initial == null ? null : initial };
@@ -188,7 +189,7 @@ async function register(name, password, env) {
   const env = envWith(sampleLedger());
   const badPass = await register('阿强', '123456', env);
   assert.equal(badPass.res.status, 400);
-  assert.equal(badPass.data.error, '密码必须是 666888 才能注册');
+  assert.equal(badPass.data.error, '密码必须是 66668888 才能注册');
 }
 
 {
@@ -242,6 +243,39 @@ async function register(name, password, env) {
   const res = await worker.fetch(req('GET', '/ledger', null, { Authorization: 'Bearer ' + jia.data.token }), env);
   const data = await res.json();
   assert.deepEqual(Object.keys(data.ledger.rooms).sort(), ['738279']);
+}
+
+{
+  const env = envWith(sampleLedger());
+  const seeded = await login('定定', TEST_PASS, env);
+  assert.equal(seeded.res.status, 200);
+  const store = env.LEDGER;
+  const packed = JSON.parse(await store.get('users'));
+  packed.users['定定'].passwordHash = await passwordHash('定定', LEGACY_PASS);
+  packed.users['夹子'].passwordHash = await passwordHash('夹子', LEGACY_PASS);
+  packed.users['小丽'].passwordHash = await passwordHash('小丽', LEGACY_PASS);
+  packed.users['小吴'].passwordHash = await passwordHash('小吴', LEGACY_PASS);
+  await store.put('users', JSON.stringify(packed));
+  const historyBefore = store.dump();
+  const migrated = await login('定定', TEST_PASS, env);
+  assert.equal(migrated.res.status, 200);
+  assert.equal(migrated.data.ok, true);
+  const legacyRejected = await login('夹子', LEGACY_PASS, env);
+  assert.equal(legacyRejected.res.status, 401);
+  const xiaoli = await login('小丽', TEST_PASS, env);
+  assert.equal(xiaoli.res.status, 200);
+  const xiaowu = await login('小吴', TEST_PASS, env);
+  assert.equal(xiaowu.res.status, 200);
+  const historyAfter = store.dump();
+  assert.equal(historyAfter, historyBefore);
+  const read = await worker.fetch(req('GET', '/ledger', null, { Authorization: 'Bearer ' + migrated.data.token }), env);
+  const data = await read.json();
+  assert.equal(!!data.ledger.rooms['738279'], true);
+}
+
+async function passwordHash(name, password) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(name || '') + ':' + String(password || '')));
+  return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
 }
 
 console.log('handler tests passed');

@@ -2184,28 +2184,39 @@ function finishAuth(pack, name, fallbackError){
   render();
   loadPublishedHistory();
 }
+function authNetworkError(path, err){
+  var timeout = err && err.message === 'timeout';
+  if(path === '/register'){
+    return timeout ? '注册超时，连不上云端登录服务。线上页面不需要本机打开 Cloudflare，但当前网络要能访问 Worker。' : '注册失败，请检查网络后重试';
+  }
+  return timeout ? '登录超时，连不上云端登录服务。线上页面不需要本机打开 Cloudflare，但当前网络要能访问 Worker。' : '登录失败，请检查网络后重试';
+}
 function postAuth(path, name, password, fallbackError){
   var worker = ledgerWorkerUrl();
   if(!worker){ S.loginError = '登录服务未配置'; render(); return; }
   S.loginBusy = true;
   S.loginError = '';
   render();
-  fetchWithTimeout(worker + path, {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({name:name, password:password})
-  }, 12000).then(function(res){
-    return res.json().then(function(data){ return {res:res, data:data}; }, function(){ return {res:res, data:null}; });
-  }).then(function(pack){
-    finishAuth(pack, name, fallbackError);
-  }).catch(function(err){
-    S.loginBusy = false;
-    S.loginError = (err && err.message === 'timeout') ? '登录超时，请检查网络后重试' : '登录失败，请检查网络后重试';
-    if(path === '/register'){
-      S.loginError = (err && err.message === 'timeout') ? '注册超时，请检查网络后重试' : '注册失败，请检查网络后重试';
-    }
-    render();
-  });
+  function send(retriesLeft){
+    fetchWithTimeout(worker + path, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name:name, password:password})
+    }, AUTH_TIMEOUT_MS).then(function(res){
+      return res.json().then(function(data){ return {res:res, data:data}; }, function(){ return {res:res, data:null}; });
+    }).then(function(pack){
+      finishAuth(pack, name, fallbackError);
+    }).catch(function(err){
+      if(retriesLeft > 0){
+        send(retriesLeft - 1);
+        return;
+      }
+      S.loginBusy = false;
+      S.loginError = authNetworkError(path, err);
+      render();
+    });
+  }
+  send(1);
 }
 function doLogin(){
   if(S.loginBusy) return;
@@ -2219,7 +2230,7 @@ function doRegister(){
   var form = readLoginForm();
   if(!form.name){ S.loginError = '请填写用户名'; render(); return; }
   if(!form.password){ S.loginError = '请填写密码'; render(); return; }
-  if(form.password !== '666888'){ S.loginError = '密码必须是 666888 才能注册'; render(); return; }
+  if(form.password !== '66668888'){ S.loginError = '密码必须是 66668888 才能注册'; render(); return; }
   postAuth('/register', form.name, form.password, '注册失败，请稍后重试');
 }
 function logout(){
@@ -4379,8 +4390,9 @@ function ledgerWorkerUrl(){
   }catch(e){}
   return String(LEDGER_WORKER_URL || '').replace(/\/+$/, '');
 }
+var AUTH_TIMEOUT_MS = 20000;
 function fetchWithTimeout(url, opts, ms){
-  ms = ms || 12000;
+  ms = ms || AUTH_TIMEOUT_MS;
   opts = opts || {};
   var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   if(ctrl) opts.signal = ctrl.signal;

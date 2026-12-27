@@ -32,6 +32,8 @@ npx wrangler deploy
 
 当前 Worker 地址：`https://gdy-ledger.yvonne2336.workers.dev`。把它填进 `index.html` 里的 `LEDGER_WORKER_URL`。留空时保存仍先写本机，并提示这次只留在本机。本机用 `127.0.0.1` 或 `localhost` 打开页面时，会改连 `http://127.0.0.1:8787` 上的本地 Worker，便于在不部署的情况下验证登录和注册。
 
+打开 GitHub Pages 线上页面时，登录和注册都发到已部署的 Worker，不需要在自己电脑上一直开着 Cloudflare 控制台、Wrangler 或本地 `8787`。浏览器必须能访问 `gdy-ledger.yvonne2336.workers.dev`。如果当前网络访问这个地址会卡住，登录和注册都会在等待后提示超时。
+
 本地可先跑合并规则测试：
 
 ```sh
