@@ -4340,8 +4340,7 @@ var ledgerBusy = false;
 var ledgerAgain = false;
 var ledgerPushedAt = 0;
 var ledgerWarnedLocal = false;
-var LEDGER_PATH = 'data/history.json';
-/* Cloudflare Worker 写入地址。留空则只写本机。 */
+/* Cloudflare Worker 地址。登录后只通过它读写账本，留空则只写本机。 */
 var LEDGER_WORKER_URL = 'https://gdy-ledger.yvonne2336.workers.dev';
 function ledgerWorkerUrl(){
   return String(LEDGER_WORKER_URL || '').replace(/\/+$/, '');
